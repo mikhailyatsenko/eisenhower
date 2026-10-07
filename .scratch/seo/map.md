@@ -27,6 +27,7 @@ SEO-спека, готовая к нарезке на тикеты релиза 
 - [Каналы внешних ссылок для бесплатного веб-инструмента](issues/03-backlink-channels-research.md): почти все дешёвые каналы дают nofollow/ugc (по Google это подсказки) и помогают индексации только косвенно. Порядок: GitHub (README без `yourusername`, About, topics) → AlternativeTo → SaaSHub → Product Hunt после контента → один Show HN → 1–2 awesome-списка. Reddit, Quora, Wikipedia и платные dofollow-каталоги не берём ([research](research/backlink-channels.md)).
 - [Формат статей, авторство и страница About](issues/04-content-format-and-authorship.md): статьи лежат в MDX с frontmatter в `content/articles/`, URL плоские от корня через один `app/[slug]`, `/eisenhower-matrix` тоже переезжает в MDX. Подпись «By … · Updated», дату `updated` автор меняет вручную, она же даёт `lastmod`. `/about` с фото, LinkedIn и ссылкой на репозиторий. Draft со `<AuthorNote todo>` не попадает в прод, и тест это сторожит. Слайсы `entities/article` и `pages/article`.
 - [Архитектура контента: какие страницы делаем](issues/05-content-architecture.md): `/eisenhower-matrix` становится хабом о методе, инструкция к приложению уходит на Help page `/help` (не Article). Инструментальный кластер (`online`, `free`, `no sign up`) закрывает главная. Новые статьи: examples, for-students, alternatives, vs-kanban, vs-moscow, adhd; `template` только при печати или PDF из задачи 06. Перелинковка: хаб → все, кластер ↔ дочерние, футер без списка статей, крошек нет.
+- [Продуктовые функции под поисковые запросы](issues/06-seo-driven-product-features.md): берём печать Matrix из приложения (всегда сетка 2×2, кнопка Print в шапке, PDF через «Save as PDF») и Printable template (статичный PDF в форматах Letter и A4). Страница `/eisenhower-matrix-template` становится безусловной Article. Экспорта сверх печати и шаблонов по ролям, под Excel и Notion нет.
 
 ## Not yet specified
 
@@ -40,3 +41,4 @@ SEO-спека, готовая к нарезке на тикеты релиза 
 - Регулярный блог и контент-календарь, работа с аудиторией в соцсетях и на форумах, платная реклама.
 - Яндекс и другие поисковики, кроме Google и Bing.
 - Визуальный редизайн первого экрана главной.
+- «Открыть пример в приложении» ([Продуктовые функции под поисковые запросы](issues/06-seo-driven-product-features.md)): функция удерживает пришедшего, но индексируемой страницы не даёт, а при единственной Matrix требует смешивать пример с задачами пользователя. Вернуться к ней можно отдельной задачей, если появятся данные, что со страницы examples уходят, не открыв приложение.
