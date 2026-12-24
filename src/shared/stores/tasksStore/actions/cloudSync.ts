@@ -39,7 +39,8 @@ interface UserSnapshotListener {
 const snapshotListeners = new Set<UserSnapshotListener>();
 /** The latest snapshot of the live subscription, for a listener that comes later */
 let lastSnapshot: { snapshot: CloudSnapshot; isKnown: boolean } | null = null;
-const matrixChangeListeners = new Set<() => void>();
+type MatrixChangeListener = (changes: TaskChange[]) => void;
+const matrixChangeListeners = new Set<MatrixChangeListener>();
 
 const hasTasks = ({ tasks, completedTasks }: CloudSnapshot) =>
   completedTasks.length > 0 ||
@@ -212,7 +213,7 @@ export const listenToCloudSnapshots = (
 };
 
 /** Hears the user change the cloud Matrix: add, edit, Complete, Delete, Move, Restore */
-export const listenToMatrixChanges = (listener: () => void) => {
+export const listenToMatrixChanges = (listener: MatrixChangeListener) => {
   matrixChangeListeners.add(listener);
   return () => {
     matrixChangeListeners.delete(listener);
@@ -234,7 +235,7 @@ const trackWrite = (userId: string, changes: TaskChange[]) => {
 export const writeToCloud = (changes: TaskChange[]) => {
   if (!uid || changes.length === 0) return;
   trackWrite(uid, changes);
-  matrixChangeListeners.forEach((listener) => listener());
+  matrixChangeListeners.forEach((listener) => listener(changes));
 };
 
 /** One write that is no change of the user's; rejects if the server refuses it */

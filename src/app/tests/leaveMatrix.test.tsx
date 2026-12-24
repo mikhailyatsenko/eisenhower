@@ -307,6 +307,128 @@ describe('Migration cut short by leaving the matrix', () => {
     expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 
+  describe('with a task changed before the server had the move', () => {
+    const TWO_TASKS = { NotImportantUrgent: ['Book the flights', 'Call Bob'] };
+
+    /** Signed in, "Book the flights" is on its way to the account and selected */
+    const startMove = async (isRefused = false) => {
+      const page = await renderHomePage({ tasks: TWO_TASKS });
+      if (isRefused) page.cloud.rejectNextWrite();
+      page.cloud.stallNextWrite();
+      await page.user.click(getAccountSignIn());
+      await page.user.click(
+        screen.getByRole('option', { name: 'Book the flights' }),
+      );
+      return page;
+    };
+    type MovePage = Awaited<ReturnType<typeof startMove>>;
+
+    const confirm = async ({ cloud }: MovePage) => {
+      cloud.goOnline();
+      await settle();
+    };
+
+    const RETURNS = [
+      {
+        order: 'back before the server confirms',
+        comeBack: async (page: MovePage) => {
+          await page.goToSite();
+          await page.goToMatrix();
+          await confirm(page);
+        },
+      },
+      {
+        order: 'back after the server confirmed on the text page',
+        comeBack: async (page: MovePage) => {
+          await page.goToSite();
+          await confirm(page);
+          await page.goToMatrix();
+        },
+      },
+      {
+        order: 'left after the server confirmed',
+        comeBack: async (page: MovePage) => {
+          await confirm(page);
+          await page.goToSite();
+          await page.goToMatrix();
+        },
+      },
+      {
+        order: 'the page reloaded instead',
+        comeBack: async (page: MovePage) => {
+          await page.reload();
+          await confirm(page);
+        },
+      },
+    ];
+
+    it.each(RETURNS)('a deleted one stays deleted: $order', async (order) => {
+      const page = await startMove();
+      await page.user.keyboard('{Delete}');
+
+      await order.comeBack(page);
+
+      expect(tasksIn('Delegate')).toEqual(['Call Bob']);
+      expect(page.cloud.serverTasks().NotImportantUrgent).toEqual(['Call Bob']);
+      await page.cloud.signOutInAnotherTab();
+      expect(screen.queryAllByRole('option')).toHaveLength(0);
+    });
+
+    it.each(RETURNS)(
+      'a completed one stays completed: $order',
+      async (order) => {
+        const page = await startMove();
+        await page.user.click(screen.getByRole('button', { name: 'Complete' }));
+
+        await order.comeBack(page);
+
+        expect(tasksIn('Delegate')).toEqual(['Call Bob']);
+        expect(page.cloud.serverTasks()).toMatchObject({
+          NotImportantUrgent: ['Call Bob'],
+          completed: ['Book the flights'],
+        });
+        await page.cloud.signOutInAnotherTab();
+        expect(screen.queryAllByRole('option')).toHaveLength(0);
+      },
+    );
+
+    it('the rest stay on the device when the server refuses the move', async () => {
+      const page = await startMove(true);
+      await page.user.keyboard('{Delete}');
+      await confirm(page);
+
+      await page.cloud.signOutInAnotherTab();
+
+      expect(tasksIn('Delegate')).toEqual(['Call Bob']);
+    });
+
+    it('a deleted one put back by Undo is not lost when the server refuses', async () => {
+      const page = await startMove(true);
+      await page.user.keyboard('{Delete}');
+      page.cloud.rejectNextWrite();
+      await page.user.click(screen.getByRole('button', { name: 'Undo' }));
+      await confirm(page);
+
+      await page.cloud.signOutInAnotherTab();
+
+      expect(tasksIn('Delegate')).toEqual(['Book the flights', 'Call Bob']);
+    });
+
+    it('a deleted one put back by Undo is in the account, not on the device', async () => {
+      const page = await startMove();
+      await page.user.keyboard('{Delete}');
+      await page.user.click(screen.getByRole('button', { name: 'Undo' }));
+      await confirm(page);
+
+      expect(page.cloud.serverTasks().NotImportantUrgent).toEqual([
+        'Book the flights',
+        'Call Bob',
+      ]);
+      await page.cloud.signOutInAnotherTab();
+      expect(screen.queryAllByRole('option')).toHaveLength(0);
+    });
+  });
+
   it('is offered again after a sign-out that came on a text page', async () => {
     const { user, cloud, goToSite, goToMatrix } = await renderHomePage({
       signedIn: ADA,

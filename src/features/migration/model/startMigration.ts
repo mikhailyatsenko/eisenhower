@@ -12,6 +12,7 @@ import {
 import { dismissToast, showToast } from '@/shared/ui/toast';
 import { migrationPlan, taskCount } from '../lib';
 import type { MatrixTasks, MigrationPlan, MigrationQuestion } from '../types';
+import { dropDeletedFromDevice } from './dropDeletedFromDevice';
 import { isMigrationRefused, refuseMigration } from './refusal';
 
 const movedMessage = (count: number) =>
@@ -30,7 +31,8 @@ const matrixIds = ({ tasks, completedTasks }: MatrixTasks) =>
  * after `ask` gets "Add", and "Don't add" is a refusal, like Undo. The
  * device lets go of a task only once the server has it, so a lost network,
  * a closed tab or a refusal loses nothing: the next start finds the tasks in
- * the cloud and just clears them.
+ * the cloud and just clears them. A task deleted before that leaves the
+ * device at once.
  * Undo takes them out of the cloud, back to the device, and no move is
  * offered again while the user stays signed in. Returns the stop, for
  * sign-out and leaving the page: the toast goes too, as no one would take it
@@ -46,6 +48,7 @@ export const startMigration = (
   let checkServerSnapshot: (() => void) | null = null;
   let stopWatchingMatrix: (() => void) | null = null;
   let movedToastId: number | null = null;
+  const stopDroppingDeleted = dropDeletedFromDevice();
 
   /** The latest snapshot once it is the server's, with nothing pending */
   const serverSnapshot = () =>
@@ -67,6 +70,7 @@ export const startMigration = (
     // A refused write has left the snapshot: its tasks stay on the device
     const confirmed = await serverSnapshot();
     if (isStopped) return;
+    stopDroppingDeleted();
     removeFromDeviceAction(snapshotIds(confirmed));
   };
 
@@ -82,6 +86,7 @@ export const startMigration = (
   const undo = (device: MatrixTasks) => {
     isStopped = true;
     stopWatching();
+    stopDroppingDeleted();
     refuseMigration(uid);
     restoreDeviceAction(device);
     // A refused write is the Sync error's to tell
@@ -163,6 +168,7 @@ export const startMigration = (
     isStopped = true;
     stopListening();
     stopWatching();
+    stopDroppingDeleted();
     if (movedToastId !== null) dismissToast(movedToastId);
   };
 };
