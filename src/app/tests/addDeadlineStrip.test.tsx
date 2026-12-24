@@ -145,6 +145,29 @@ describe('Deadline strip while adding a task', () => {
     expect(screen.queryAllByRole('option', { selected: true })).toEqual([]);
   });
 
+  it('shows the keys of the chips only while they pick, not while typing', async () => {
+    const { user } = await renderHomePage({ tasks: TASKS });
+    const keysShown = () =>
+      [...strip('Schedule').querySelectorAll('kbd')].map(
+        (key) => key.textContent,
+      );
+
+    // In the field M is a letter; Enter adds from it
+    await user.keyboard('2Book flights');
+    expect(keysShown()).toEqual(['Enter']);
+
+    await user.tab();
+    expect(chip('Schedule', /^No deadline/)).toHaveFocus();
+    expect(keysShown()).toEqual(['M', 'W', 'X', 'Del', 'Enter']);
+
+    // The date types its own keys
+    await user.click(within(strip('Schedule')).getByLabelText('Date'));
+    expect(keysShown()).toEqual(['Enter']);
+
+    await user.click(field('Schedule'));
+    expect(keysShown()).toEqual(['Enter']);
+  });
+
   it('picks the other chips by their keys, Delete for none', async () => {
     const { user } = await renderHomePage({ tasks: TASKS });
 

@@ -70,6 +70,9 @@ export const DeadlineStrip = ({
   const keyboardInset = useKeyboardInset(isPhone);
   useToastClearance(stripRef);
   const [isUnfolded, setIsUnfolded] = useState(false);
+  // The chips' keys work with the focus in the strip. In the add field, and
+  // in the date and time, they are letters being typed
+  const [areKeysActive, setAreKeysActive] = useState(false);
   const choicesId = useId();
   const pick = (picked: Deadline | null) => {
     setIsUnfolded(false);
@@ -159,7 +162,12 @@ export const DeadlineStrip = ({
   );
   const choices = (
     <>
-      <DeadlineChips current={deadlineInput} onPick={pick} phoneLayout="rows" />
+      <DeadlineChips
+        current={deadlineInput}
+        onPick={pick}
+        phoneLayout="rows"
+        areKeysActive={areKeysActive}
+      />
       <div className="flex items-center gap-2">
         <DeadlineDateFields
           value={input}
@@ -178,7 +186,9 @@ export const DeadlineStrip = ({
       aria-label={`Deadline for the new task in ${quadrantTitle}`}
       style={isPhone ? { bottom: keyboardInset } : undefined}
       onKeyDown={handleKeyDown}
+      onFocus={(event) => setAreKeysActive(!isTextField(event.target))}
       onBlur={(event) => {
+        setAreKeysActive(false);
         if (!stripRef.current?.contains(event.relatedTarget)) {
           onLeave(event.relatedTarget);
         }
