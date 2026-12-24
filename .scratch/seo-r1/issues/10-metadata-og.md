@@ -13,3 +13,8 @@
 - [ ] Нет `FAQPage`, `HowTo`, `BreadcrumbList`, `WebApplication`.
 - [ ] Тест обходит все страницы sitemap: метаданные уникальны, файлы картинок существуют, JSON-LD разбирается.
 - [ ] Превью ссылки на preview или после выхода проверено хотя бы в одном мессенджере.
+
+## Comments
+
+- Из тикета 09: Rich Results Test просит у `datePublished` и `dateModified` время и часовой пояс (необязательное замечание). Сейчас в JSON-LD уходит `YYYY-MM-DD` из frontmatter и `LAST_UPDATED`. Можно дописать время в `getArticleJsonLd` и `getProfileJsonLd`, сами поля не менять.
+- Компонент для structured data уже есть: `shared/ui/jsonLd`.

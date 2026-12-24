@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Материалы автора), 08 (Article: хаб из MDX).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] `/about`: фото с alt, 2–3 абзаца, ссылки на LinkedIn и репозиторий проекта. Email и GitHub-профиля нет.
 - [x] Текст написан по фактам из тикета 01, ничего о биографии не додумано. Автор вычитал его до PR.
@@ -13,8 +13,8 @@
 - [x] Тесты: ссылка из подписи статьи и из футера, JSON-LD, sitemap, axe.
 - [x] Чек-лист: раздел W дополнен страницей About и футером.
 - [x] Фото автора заменило инициалы «MY» в подписи статьи (`Byline`, см. Comments тикета 08).
-- [ ] На preview: `x-vercel-cache: HIT` и Lighthouse страницы статьи, числа в комментарии.
-- [ ] Rich Results Test на preview или после выхода: хаб и About без ошибок.
+- [x] На preview: `x-vercel-cache: HIT` и Lighthouse страницы статьи, числа в комментарии.
+- [x] Rich Results Test на preview или после выхода: хаб и About без ошибок.
 - [x] Предложить PR `seo-r1` → `main` (срез W).
 
 ## Comments
@@ -28,4 +28,6 @@
 - **Текст About** автор вычитал 24.12.2026, до PR.
 - **PR #38** (срез W), 24.12.2026. Preview собран, но закрыт входом Vercel (302 на `vercel.com/sso-api`), поэтому `x-vercel-cache` и Lighthouse на нём не сняты.
 - **Lighthouse `/eisenhower-matrix`, локальный `next start`, не Vercel:** 100 по всем категориям, mobile и desktop. Mobile: FCP и LCP 0,8 с, TBT 10 мс, CLS 0. Desktop: FCP 0,2 с, LCP 0,4 с, TBT 0, CLS 0.
-- **Осталось после выхода:** `x-vercel-cache: HIT`, Lighthouse статьи и Rich Results Test хаба и About на howereisen.com.
+- **Прод, 24.12.2026.** PR #38 смержен. `/`, `/eisenhower-matrix`, `/about`, `/help`, `/privacy` и 404 отдают `x-vercel-cache: HIT`.
+- **Lighthouse `https://howereisen.com/eisenhower-matrix`:** 100 по всем категориям, mobile и desktop. Mobile: FCP и LCP 1,0 с, TBT 20 мс, CLS 0. Desktop: FCP 0,3 с, LCP 0,4 с, TBT 0, CLS 0.
+- **Rich Results Test на проде:** хаб (Articles) и About (Profile page) валидны, ошибок нет. Некритичные замечания: даты без времени и часового пояса. Пометка об этом в тикете 10.
