@@ -113,7 +113,10 @@ export const TaskMatrix: React.FC = () => {
     // The view tabs are already in the header: their panel is here too
     return (
       <ViewPanel>
-        <LoaderFullScreen />
+        {/* What is under the matrix stays off the first screen, as after loading */}
+        <div className="min-h-screen">
+          <LoaderFullScreen />
+        </div>
       </ViewPanel>
     );
   }

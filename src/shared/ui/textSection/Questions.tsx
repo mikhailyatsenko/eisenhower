@@ -2,7 +2,7 @@ interface QuestionsProps {
   questions: { question: string; answer: string }[];
 }
 
-/** Questions and answers inside a TextSection */
+/** Questions and answers under the title of a section */
 export const Questions = ({ questions }: QuestionsProps) =>
   questions.map(({ question, answer }) => (
     <div key={question}>

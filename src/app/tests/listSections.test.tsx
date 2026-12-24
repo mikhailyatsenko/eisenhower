@@ -39,7 +39,9 @@ describe('List view sections', () => {
 
     expect(screen.getAllByRole('listbox')).toEqual(TITLES.map(section));
     expect(
-      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+      within(screen.getByRole('group', { name: 'Task matrix' }))
+        .getAllByRole('heading', { level: 2 })
+        .map((h) => h.textContent),
     ).toEqual(TITLES.map((title) => expect.stringContaining(title)));
     expect(tasksIn('Do First')).toEqual(['Pay rent', 'Call the bank']);
     expect(tasksIn('Schedule')).toEqual(['Plan the quarter']);
