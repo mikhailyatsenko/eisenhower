@@ -20,11 +20,13 @@ shared/     инфраструктура без знания о продукте
 **Роуты Next.js** живут в корневом `app/` (не `src/app/`). Файл роута только реэкспортирует страницу из `src/pages` как `default` и объявляет `metadata`:
 
 ```ts
+import { getPageMetadata } from '@/shared/lib/getPageMetadata';
+
 export { HelpPage as default } from '@/pages/help';
-export const metadata: Metadata = { … };
+export const metadata = getPageMetadata({ title, description, path: '/help' });
 ```
 
-Логики, разметки и импортов из других слоёв в файлах роутов нет.
+`getPageMetadata` собирает canonical, Open Graph и Twitter-карточку; без `image` берётся общий скриншот `public/link-preview.png`. Другой логики, разметки и импортов в файлах роутов нет. Все страницы sitemap обходит `src/app/tests/metadata.test.tsx`: новую текстовую страницу добавь в его `ROUTES`.
 
 Роуты лежат в двух группах: `app/(app)` (только `/`, `AppLayout`, здесь Firebase) и `app/(site)` (текстовые страницы и 404, `SiteLayout`, без Firebase). Сторож — `src/app/tests/siteLayout.test.tsx`: новую текстовую страницу добавь в его список. Дату её последней значимой правки держи в `consts` страницы (`LAST_UPDATED`): её показывает sitemap, при правке текста обнови. У ссылки `Link` на `/` ставь `prefetch={false}`: иначе Next на открытии страницы загрузит всё приложение вместе с Firebase. Сколько JS страница грузит на деле, видно по скриптам в её HTML, а не по таблице `next build` (почему — комментарий в `next.config.ts`).
 

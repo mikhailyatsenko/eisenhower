@@ -55,7 +55,7 @@ describe('/about', () => {
     ).toEqual({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
-      dateModified: '2026-12-24',
+      dateModified: '2026-12-24T00:00:00Z',
       mainEntity: {
         '@type': 'Person',
         name: 'Mykhailo Yatsenko',

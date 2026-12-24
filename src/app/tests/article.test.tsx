@@ -174,8 +174,8 @@ describe('An Article', () => {
       headline: 'Tags </script> stay text',
       description: 'Description in search',
       image: `${SITE_URL}/articles/cover.png`,
-      datePublished: '2026-10-01',
-      dateModified: '2026-10-07',
+      datePublished: '2026-10-01T00:00:00Z',
+      dateModified: '2026-10-07T00:00:00Z',
       author: {
         '@type': 'Person',
         name: 'Mykhailo Yatsenko',
