@@ -3,7 +3,7 @@ import { JsonLd } from '@/shared/ui/jsonLd';
 import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
 import { TextLink } from '@/shared/ui/textLink';
 import { TextPage } from '@/shared/ui/textPage';
-import { JOB_TITLE, LINKEDIN_URL, REPOSITORY_URL } from '../consts';
+import { LINKEDIN_URL, REPOSITORY_URL } from '../consts';
 import { getProfileJsonLd } from '../lib';
 
 // Server component: the whole text is in the HTML for readers and search
@@ -23,9 +23,9 @@ export const AboutPage = () => (
       />
       <div className="max-w-prose space-y-4 text-gray-700 dark:text-gray-300">
         <p>
-          I’m {AUTHOR.name}, a {JOB_TITLE.toLowerCase()} in Berlin. I have been
-          building web apps and SaaS products for more than eight years, with
-          React and TypeScript.
+          I’m {AUTHOR.name}, a frontend software engineer in Berlin. I have been
+          building web apps and SaaS products for more than eight years. I work
+          with React and TypeScript.
         </p>
         <p>
           I made this app for myself, because I like the approach. The
