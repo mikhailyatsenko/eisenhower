@@ -1,5 +1,11 @@
 import Link from 'next/link';
 import React from 'react';
+import { LAST_UPDATED } from '../consts';
+
+const LAST_UPDATED_TEXT = new Date(LAST_UPDATED).toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 export const PrivacyPage = () => {
   return (
@@ -83,7 +89,7 @@ export const PrivacyPage = () => {
       </section>
 
       <footer className="mt-12 text-sm text-gray-500">
-        <p>Last updated: April 26, 2026</p>
+        <p>Last updated: {LAST_UPDATED_TEXT}</p>
       </footer>
     </div>
   );

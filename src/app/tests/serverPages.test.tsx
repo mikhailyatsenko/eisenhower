@@ -11,6 +11,10 @@ import HomePage, { metadata as homeMetadata } from '../../../app/(app)/page';
 import EisenhowerMatrixPage, {
   metadata,
 } from '../../../app/(site)/eisenhower-matrix/page';
+import HelpPage, {
+  metadata as helpMetadata,
+} from '../../../app/(site)/help/page';
+import PrivacyPage from '../../../app/(site)/privacy/page';
 import sitemap from '../../../app/sitemap';
 import { axe } from './axe';
 
@@ -31,6 +35,11 @@ const renderServerHtml = (page: React.ReactElement) => {
   container.innerHTML = renderToString(page);
   return container;
 };
+
+const questionsOn = (page: HTMLElement) =>
+  within(within(page).getByRole('region', { name: 'FAQ' }))
+    .getAllByRole('heading', { level: 3 })
+    .map((heading) => heading.textContent);
 
 describe('Server pages', () => {
   it('home page has the h1 in its server HTML', () => {
@@ -54,7 +63,7 @@ describe('Server pages', () => {
       expect(metadata.alternates?.canonical).toBe('/eisenhower-matrix');
     });
 
-    it('explains the method in five sections', () => {
+    it('explains the method and nothing of the app’s instructions', () => {
       const page = renderServerHtml(<EisenhowerMatrixPage />);
 
       expect(within(page).getAllByRole('heading', { level: 1 })).toHaveLength(
@@ -66,13 +75,15 @@ describe('Server pages', () => {
       expect(sections).toEqual([
         'What is the Eisenhower Matrix?',
         'The four quadrants',
-        'How to use the app',
-        'No sign-up needed',
         'FAQ',
       ]);
-      expect(page).toHaveTextContent(
-        'No sign-up: tasks stay in this browser; sign in with Google to sync',
-      );
+      expect(page).toHaveTextContent('Keep the balance:');
+      expect(questionsOn(page)).toEqual([
+        'How is urgent different from important?',
+        'What if everything feels urgent and important?',
+      ]);
+      expect(page).not.toHaveTextContent(/action panel|\+ Add|sign-up|drag/i);
+      expect(within(page).queryByRole('table')).not.toBeInTheDocument();
     });
 
     it('names every quadrant with its criteria and examples, in matrix order', () => {
@@ -95,8 +106,61 @@ describe('Server pages', () => {
       );
     });
 
-    it('explains adding in the quadrant, selection, the action panel, the keys and drag', () => {
+    it('ends with a link that opens the matrix', () => {
       const page = renderServerHtml(<EisenhowerMatrixPage />);
+
+      expect(
+        within(page).getByRole('link', { name: 'Open the matrix' }),
+      ).toHaveAttribute('href', '/');
+    });
+
+    it('has no axe violations', async () => {
+      const page = renderServerHtml(<EisenhowerMatrixPage />);
+
+      expect(await axe(page)).toHaveNoViolations();
+    });
+  });
+
+  describe('/help', () => {
+    it('has its own title, description and canonical', () => {
+      expect(helpMetadata.title).toBe(
+        'Help: How to Use the App | Eisenhower Matrix',
+      );
+      expect(helpMetadata.description).toBeTruthy();
+      expect(helpMetadata.description).not.toBe(metadata.description);
+      expect(helpMetadata.alternates?.canonical).toBe('/help');
+    });
+
+    it('has the instructions, the sign-up answer and the app’s questions', () => {
+      const page = renderServerHtml(<HelpPage />);
+
+      expect(within(page).getAllByRole('heading', { level: 1 })).toHaveLength(
+        1,
+      );
+      expect(
+        within(page)
+          .getAllByRole('heading', { level: 2 })
+          .map((heading) => heading.textContent),
+      ).toEqual(['How to use the app', 'No sign-up needed', 'FAQ']);
+      expect(page).toHaveTextContent(
+        'No sign-up: tasks stay in this browser; sign in with Google to sync',
+      );
+      expect(questionsOn(page)).toEqual([
+        'Where are my tasks stored?',
+        'Is it free?',
+      ]);
+    });
+
+    it('sends a reader new to the method to its page', () => {
+      const page = renderServerHtml(<HelpPage />);
+
+      expect(
+        within(page).getByRole('link', { name: 'Eisenhower Matrix guide' }),
+      ).toHaveAttribute('href', '/eisenhower-matrix');
+    });
+
+    it('explains adding in the quadrant, selection, the action panel, the keys and drag', () => {
+      const page = renderServerHtml(<HelpPage />);
       const howTo = within(page).getByRole('region', {
         name: 'How to use the app',
       });
@@ -120,6 +184,15 @@ describe('Server pages', () => {
       );
       expect(howTo).toHaveTextContent(
         'Edit and Deadline turn the panel itself into a text field or deadline choices, with no window on top',
+      );
+      expect(howTo).toHaveTextContent(
+        'Tomorrow, This weekend, Next week or any date, with a time',
+      );
+      expect(howTo).toHaveTextContent(
+        'Completed tasks are at the end of List view',
+      );
+      expect(howTo).toHaveTextContent(
+        'Matrix and List at the top of the page switch',
       );
       expect(howTo).toHaveTextContent(
         'Drag a task to reorder or move it; long-press on touch',
@@ -154,7 +227,7 @@ describe('Server pages', () => {
     });
 
     it('explains the phone: full screen, tap, the bottom panel, long-press drag', () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
+      const page = renderServerHtml(<HelpPage />);
       const howTo = within(page).getByRole('region', {
         name: 'How to use the app',
       });
@@ -173,7 +246,7 @@ describe('Server pages', () => {
     });
 
     it('ends with a link that opens the matrix', () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
+      const page = renderServerHtml(<HelpPage />);
 
       expect(
         within(page).getByRole('link', { name: 'Open the matrix' }),
@@ -181,15 +254,31 @@ describe('Server pages', () => {
     });
 
     it('has no axe violations', async () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
+      const page = renderServerHtml(<HelpPage />);
 
       expect(await axe(page)).toHaveNoViolations();
     });
   });
 
-  it('sitemap lists the method page', () => {
-    expect(sitemap().map(({ url }) => url)).toContain(
-      `${SITE_URL}/eisenhower-matrix`,
-    );
+  describe('sitemap', () => {
+    afterEach(() => jest.useRealTimers());
+
+    it('lists every page with the day of its last meaningful edit', () => {
+      // A build long after the edits: the dates aren't its own
+      jest.useFakeTimers({ now: new Date('2031-05-05') });
+
+      expect(sitemap()).toEqual([
+        { url: `${SITE_URL}/`, lastModified: '2026-10-02' },
+        { url: `${SITE_URL}/eisenhower-matrix`, lastModified: '2026-12-24' },
+        { url: `${SITE_URL}/help`, lastModified: '2026-12-24' },
+        { url: `${SITE_URL}/privacy`, lastModified: '2026-04-26' },
+      ]);
+    });
+
+    it('has the date the privacy policy shows', () => {
+      const page = renderServerHtml(<PrivacyPage />);
+
+      expect(page).toHaveTextContent('Last updated: April 26, 2026');
+    });
   });
 });

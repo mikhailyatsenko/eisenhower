@@ -25,7 +25,7 @@ const CHIP_DETAIL: Partial<Record<DeadlineChip, string>> = {
 
 /**
  * The keys of the deadline choices and the deadline strip, as the shortcuts
- * cheatsheet and the method page tell them. The keys themselves are handled
+ * cheatsheet and the Help page tell them. The keys themselves are handled
  * by the choices and the strip.
  */
 export const DEADLINE_SHORTCUTS: Shortcut[] = [

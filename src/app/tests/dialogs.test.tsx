@@ -146,17 +146,17 @@ describe('Shortcuts cheatsheet', () => {
     expectCurrentTask('Bravo');
   });
 
-  it('ends with a link to how the method works, reachable by Tab', async () => {
+  it('ends with a link to the Help page, reachable by Tab', async () => {
     const { user } = await renderHomePage({
       tasks: { ImportantUrgent: TASKS },
     });
 
     await user.keyboard('?');
     const link = within(cheatsheet()).getByRole('link', {
-      name: 'How the Eisenhower Matrix works →',
+      name: 'Full help →',
     });
 
-    expect(link).toHaveAttribute('href', '/eisenhower-matrix');
+    expect(link).toHaveAttribute('href', '/help');
     // The next Tab stop after Close, the dialog's only other control
     act(() => {
       within(cheatsheet()).getByRole('button', { name: 'Close' }).focus();

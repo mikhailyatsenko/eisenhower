@@ -1,13 +1,14 @@
 import Link from 'next/link';
 
 const LINKS = [
-  { href: '/eisenhower-matrix', label: 'How the Eisenhower Matrix works' },
-  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/eisenhower-matrix', label: 'Eisenhower Matrix guide' },
+  { href: '/help', label: 'Help' },
+  { href: '/privacy', label: 'Privacy' },
 ];
 
 export const Footer = () => (
   <footer className="flex w-full flex-col justify-between gap-1 border-t border-gray-200 px-6 py-8 text-xs text-gray-600 sm:flex-row sm:items-center sm:gap-4 dark:border-gray-800 dark:text-gray-400">
-    <span>Contact the author: m74901379@gmail.com</span>
+    <span>Contact the author: yatsenkomike@gmail.com</span>
     <nav
       aria-label="Site"
       className="flex flex-col items-start sm:flex-row sm:gap-4"

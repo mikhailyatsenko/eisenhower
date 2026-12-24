@@ -2,17 +2,26 @@ import { screen, within } from '@testing-library/react';
 import { renderHomePage } from './renderHomePage';
 
 describe('Footer', () => {
-  it('links to the method page next to the Privacy Policy', async () => {
+  it('links to the guide, the Help page and the privacy policy', async () => {
     await renderHomePage();
 
-    const footer = within(screen.getByRole('contentinfo'));
+    const links = within(screen.getByRole('contentinfo')).getAllByRole('link');
 
     expect(
-      footer.getByRole('link', { name: 'How the Eisenhower Matrix works' }),
-    ).toHaveAttribute('href', '/eisenhower-matrix');
-    expect(
-      footer.getByRole('link', { name: 'Privacy Policy' }),
-    ).toBeInTheDocument();
+      links.map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Eisenhower Matrix guide', '/eisenhower-matrix'],
+      ['Help', '/help'],
+      ['Privacy', '/privacy'],
+    ]);
+  });
+
+  it('has the author’s address', async () => {
+    await renderHomePage();
+
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'yatsenkomike@gmail.com',
+    );
   });
 
   it('comes after the hint for the digit keys, not with it inside', async () => {

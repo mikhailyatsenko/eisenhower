@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server.node';
 import EisenhowerMatrixPage from '../../../app/(site)/eisenhower-matrix/page';
+import HelpPage from '../../../app/(site)/help/page';
 import SiteLayout from '../../../app/(site)/layout';
 import PrivacyPage from '../../../app/(site)/privacy/page';
 import * as rootLayout from '../../../app/layout';
@@ -39,6 +40,12 @@ const PAGES: [string, React.ReactElement][] = [
     '/eisenhower-matrix',
     <SiteLayout key="guide">
       <EisenhowerMatrixPage />
+    </SiteLayout>,
+  ],
+  [
+    '/help',
+    <SiteLayout key="help">
+      <HelpPage />
     </SiteLayout>,
   ],
   [
@@ -101,7 +108,7 @@ describe('Site pages', () => {
 
       expect(screen.getByRole('main')).not.toContainElement(footer);
       expect(
-        within(footer).getByRole('link', { name: 'Privacy Policy' }),
+        within(footer).getByRole('link', { name: 'Privacy' }),
       ).toHaveAttribute('href', '/privacy');
       expect(document.body).not.toHaveTextContent('Quick add');
     });
