@@ -226,6 +226,17 @@ describe('Server pages', () => {
       expect(howTo).not.toHaveTextContent('Hover over a task');
     });
 
+    it('explains printing and saving as PDF', () => {
+      const page = renderServerHtml(<HelpPage />);
+      const howTo = within(page).getByRole('region', {
+        name: 'How to use the app',
+      });
+
+      expect(howTo).toHaveTextContent('press Print at the top of the page');
+      expect(howTo).toHaveTextContent('Ctrl+P (Cmd+P on a Mac)');
+      expect(howTo).toHaveTextContent('Save as PDF');
+    });
+
     it('explains the phone: full screen, tap, the bottom panel, long-press drag', () => {
       const page = renderServerHtml(<HelpPage />);
       const howTo = within(page).getByRole('region', {
@@ -268,7 +279,7 @@ describe('Server pages', () => {
       jest.useFakeTimers({ now: new Date('2031-05-05') });
 
       expect(sitemap()).toEqual([
-        { url: `${SITE_URL}/`, lastModified: '2026-10-02' },
+        { url: `${SITE_URL}/`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/eisenhower-matrix`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/help`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/privacy`, lastModified: '2026-04-26' },

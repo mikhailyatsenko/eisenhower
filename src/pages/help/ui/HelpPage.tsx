@@ -80,6 +80,12 @@ export const HelpPage = () => (
           them or delete them permanently. The line with their number under the
           matrix takes you there.
         </li>
+        <li>
+          To put the matrix on paper, press Print at the top of the page, or
+          Ctrl+P (Cmd+P on a Mac). You get all four quadrants with their tasks
+          and deadlines, whichever view is open. For a PDF, choose Save as PDF
+          in the print dialog.
+        </li>
       </ul>
       <Subheading>On a phone</Subheading>
       <ul className="list-disc space-y-2 pl-5">

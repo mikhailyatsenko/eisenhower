@@ -5,6 +5,8 @@ import { Logo } from '../components/Logo';
 interface HeaderProps {
   /** Before the theme button: switching the view, on the matrix page */
   viewTabs?: React.ReactNode;
+  /** Between the view and the theme: printing the Matrix */
+  print?: React.ReactNode;
   /** At the right edge: the account, or the way to the matrix */
   action: React.ReactNode;
 }
@@ -14,7 +16,7 @@ interface HeaderProps {
  * theme. The rest comes from the layout, and so does the place on the page:
  * only the matrix page sticks it to the top, with the sync bar under it.
  */
-export const Header = ({ viewTabs, action }: HeaderProps) => (
+export const Header = ({ viewTabs, print, action }: HeaderProps) => (
   // 56px with the line at the bottom
   <header className="bg-background/70 flex h-14 items-center gap-1 border-b border-gray-200 px-2 backdrop-blur-xl sm:px-4 dark:border-gray-800">
     <Link
@@ -29,6 +31,7 @@ export const Header = ({ viewTabs, action }: HeaderProps) => (
     </Link>
     <div className="ml-auto flex items-center gap-1">
       {viewTabs}
+      {print}
       <ThemeToggle />
       {action}
     </div>

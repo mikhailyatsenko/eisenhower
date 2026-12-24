@@ -1,5 +1,6 @@
 import { Header } from '@/widgets/header';
 import { SyncBar } from '@/widgets/syncBar';
+import { PrintMatrix } from '@/features/printMatrix';
 import { ViewTabs } from '@/features/switchViewMode';
 import { Footer } from '@/shared/ui/footer';
 import { KeepCloudMatrixSync } from '../providers/KeepCloudMatrixSync';
@@ -12,7 +13,11 @@ export const AppLayout = ({ children }: { children: React.ReactNode }) => (
   <>
     <KeepCloudMatrixSync />
     <TopBars>
-      <Header viewTabs={<ViewTabs />} action={<Account />} />
+      <Header
+        viewTabs={<ViewTabs />}
+        print={<PrintMatrix />}
+        action={<Account />}
+      />
       {/* Right after the header: Reload is the next Tab stop after it */}
       <SyncBar />
     </TopBars>

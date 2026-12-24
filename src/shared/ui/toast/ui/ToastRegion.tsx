@@ -20,7 +20,7 @@ export const ToastRegion = () => {
         {/* key: a replacing toast with the same text is announced again */}
         {toast && <span key={toast.id}>{toAnnouncement(toast)}</span>}
       </div>
-      {/* key: a replacing toast starts its own 6 seconds */}
+      {/* key: a replacing toast starts its own countdown */}
       {toast && <ToastCard key={toast.id} toast={toast} />}
     </div>
   );

@@ -7,16 +7,19 @@ export {
   MatrixLayout,
   TaskDragPreview,
 } from './ui';
+export { useIsAccountAwaited, useIsMatrixLoaded } from './hooks';
 export {
   addTaskButtonQuadrant,
   deadlineByKey,
   deadlineStatus,
   firstTaskId,
+  focusMatrix,
   isInCompletedSection,
   isSameStop,
   isSectionToggle,
   listSections,
   listStops,
+  MATRIX_GROUP_ID,
   revealCompletedSection,
   toDeadline,
   toDeadlineInput,

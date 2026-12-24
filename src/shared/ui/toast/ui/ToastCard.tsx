@@ -17,7 +17,13 @@ interface ToastCardProps {
 }
 
 export const ToastCard = ({ toast }: ToastCardProps) => {
-  const { id, message, action, isPersistent = false } = toast;
+  const {
+    id,
+    message,
+    action,
+    closeButton,
+    durationMs = TOAST_DURATION_MS,
+  } = toast;
   const dismiss = () => dismissToast(id);
 
   const [isHovered, setIsHovered] = useState(false);
@@ -29,8 +35,8 @@ export const ToastCard = ({ toast }: ToastCardProps) => {
   useActionShortcut(action);
 
   useCountdown(
-    TOAST_DURATION_MS,
-    isPersistent || isHovered || hasFocus || isTouching || !isPageActive,
+    durationMs,
+    isHovered || hasFocus || isTouching || !isPageActive,
     dismiss,
   );
 
@@ -79,6 +85,29 @@ export const ToastCard = ({ toast }: ToastCardProps) => {
             </kbd>
           )}
         </span>
+      )}
+      {closeButton && (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          onClick={() => {
+            closeButton.moveFocus();
+            dismiss();
+          }}
+          className="-ml-3 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-300 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ffa894] focus-visible:outline-none"
+        >
+          <svg
+            aria-hidden
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          >
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
       )}
     </div>
   );
