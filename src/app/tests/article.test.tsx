@@ -186,6 +186,15 @@ describe('An Article', () => {
     expect(sitemapEntry('one')?.lastModified).toBe('2026-10-07');
   });
 
+  it('is previewed with the picture of its frontmatter', async () => {
+    articles({ one: articleSource() });
+    const { openGraph } = await generateMetadata(paramsOf('one'));
+
+    expect(openGraph?.images).toMatchObject([
+      { url: '/articles/cover.png', alt: 'A filled matrix' },
+    ]);
+  });
+
   it('has no axe violations with everything a text can have', async () => {
     articles({
       one: articleSource(

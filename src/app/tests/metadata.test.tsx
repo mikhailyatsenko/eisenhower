@@ -26,13 +26,15 @@ jest.mock('next/navigation', () => ({
 interface Route {
   metadata: Metadata;
   page: React.ReactElement;
+  /** Types of its structured data */
+  jsonLd: string[];
 }
 
 const ROUTES: Record<string, Route> = {
-  '/': { metadata: home, page: <HomePage /> },
-  '/help': { metadata: help, page: <HelpPage /> },
-  '/about': { metadata: about, page: <AboutPage /> },
-  '/privacy': { metadata: privacy, page: <PrivacyPage /> },
+  '/': { metadata: home, page: <HomePage />, jsonLd: ['WebSite'] },
+  '/help': { metadata: help, page: <HelpPage />, jsonLd: [] },
+  '/about': { metadata: about, page: <AboutPage />, jsonLd: ['ProfilePage'] },
+  '/privacy': { metadata: privacy, page: <PrivacyPage />, jsonLd: [] },
 };
 
 const PATHS = sitemap().map(({ url }) => url.slice(SITE_URL.length));
@@ -44,6 +46,7 @@ const openRoute = async (path: string): Promise<Route> => {
   return {
     metadata: await generateMetadata(props),
     page: await ArticlePage(props),
+    jsonLd: ['Article'],
   };
 };
 
@@ -64,23 +67,6 @@ const pngSize = (src: string) => {
   const file = readFileSync(join(process.cwd(), 'public', src));
   expect(file.toString('latin1', 1, 4)).toBe('PNG');
   return [file.readUInt32BE(16), file.readUInt32BE(20)];
-};
-
-const MATRIX_IMAGE = '/link-preview.png';
-
-const IMAGES: Record<string, string> = {
-  '/': MATRIX_IMAGE,
-  '/help': MATRIX_IMAGE,
-  '/about': MATRIX_IMAGE,
-  '/privacy': MATRIX_IMAGE,
-  '/eisenhower-matrix': '/articles/eisenhower-matrix/preview.png',
-};
-
-const JSON_LD_TYPES: Record<string, string[]> = {
-  '/': ['WebSite'],
-  '/help': [],
-  '/about': ['ProfilePage'],
-  '/privacy': [],
 };
 
 describe('The home page in search', () => {
@@ -145,12 +131,24 @@ describe('The pages of the sitemap', () => {
     expect(alt).toBeTruthy();
     expect(pngSize(url)).toEqual([1200, 630]);
     expect(twitter!.images).toEqual([{ url, alt }]);
-    if (IMAGES[path]) expect(url).toBe(IMAGES[path]);
+  });
+
+  it('share the picture of the matrix, and an Article has its own', async () => {
+    const pictures = await Promise.all(
+      ['/', '/help', '/about', '/privacy', '/eisenhower-matrix'].map(
+        async (path) => (await metadataOf(path)).openGraph!.images,
+      ),
+    );
+
+    expect(pictures).toMatchObject([
+      ...Array(4).fill([{ url: '/link-preview.png' }]),
+      [{ url: '/articles/eisenhower-matrix/preview.png' }],
+    ]);
   });
 
   it.each(PATHS)('%s has only its own structured data', async (path) => {
     const types = (await jsonLdOf(path)).map((data) => data['@type']);
 
-    expect(types).toEqual(JSON_LD_TYPES[path] ?? ['Article']);
+    expect(types).toEqual((await openRoute(path)).jsonLd);
   });
 });
