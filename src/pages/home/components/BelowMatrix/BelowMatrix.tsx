@@ -1,14 +1,13 @@
 import { twMerge } from 'tailwind-merge';
-import { ArticleCard } from '@/entities/article';
+import { ArticleCard, pickPublishedArticles } from '@/entities/article';
 import { Questions } from '@/shared/ui/textSection';
-import { QUESTIONS } from '../../consts';
-import { getMethodArticles } from '../../lib';
+import { METHOD_SLUGS, QUESTIONS } from '../../consts';
 
 const TITLE = 'mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100';
 
 /** For who scrolls past the matrix: where to read on and what the app is */
 export const BelowMatrix = () => {
-  const articles = getMethodArticles();
+  const articles = pickPublishedArticles(METHOD_SLUGS);
   // One or two cards next to a column of questions would leave a hole under
   // them: the questions take the wide side then
   const isFew = articles.length <= 2;
