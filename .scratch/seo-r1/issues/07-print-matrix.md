@@ -18,7 +18,7 @@
 - [x] На `/help` есть пункт о печати и «Save as PDF».
 - [x] Тесты главной: `beforeprint` и `afterprint`, List view, квадрант во весь экран, дата Deadline, нет Completed и «e.g.», один вызов `window.print`, неактивная кнопка при загрузке, облачная Matrix вошедшего, axe.
 - [x] Чек-лист: раздел V — Chrome, Safari, Firefox на macOS, Safari на iPhone, Chrome на Android; Letter и A4; 1, 10 и 40 задач; тёмная тема. Раздел L поправлен (Print, «Sign in» значком).
-- [ ] Предложить PR `seo-r1` → `main` (срез V).
+- [x] Предложить PR `seo-r1` → `main` (срез V).
 
 ## Comments
 
@@ -31,3 +31,4 @@
 - **Проверено на production-сборке, просмотром PDF:** Chrome (Letter с 0, 1 и 40 задачами, A4 с 10 в тёмной теме и с 40 в одном квадранте), Firefox (Letter 1 и 40, A4 10 в тёмной теме, книжная), WebKit macOS через `WKWebView` (Letter 1 и 40, A4 1 и 10, книжная). Задачи не разрываются. Шапка на 320px в одну строку, все цели 44×44, на 375px у «Sign in» есть подпись.
 - **Только руками:** диалоги печати самого Safari и Chrome, настоящий iPhone, Chrome на Android (не проверялся совсем), бумага, VoiceOver. Раздел V чек-листа.
 - **`lastmod`** у `/` теперь 2026-12-24: в шапке новая кнопка.
+- **Последний пункт закрыт 24.12.2026:** PR #37 смержен, на проде Print есть, `x-vercel-cache: HIT`.

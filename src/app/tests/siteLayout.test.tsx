@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server.node';
-import EisenhowerMatrixPage from '../../../app/(site)/eisenhower-matrix/page';
+import ArticlePage from '../../../app/(site)/[slug]/page';
 import HelpPage from '../../../app/(site)/help/page';
 import SiteLayout from '../../../app/(site)/layout';
 import PrivacyPage from '../../../app/(site)/privacy/page';
@@ -31,17 +31,22 @@ jest.mock('next/link', () => {
   };
 });
 
-const show = (page: React.ReactElement) => {
-  document.body.innerHTML = renderToString(page);
+type Page = React.ReactElement | Promise<React.ReactElement>;
+
+const show = async (page: Page) => {
+  document.body.innerHTML = renderToString(await page);
 };
 
-const PAGES: [string, React.ReactElement][] = [
-  [
-    '/eisenhower-matrix',
-    <SiteLayout key="eisenhower-matrix">
-      <EisenhowerMatrixPage />
-    </SiteLayout>,
-  ],
+const showHub = async () => (
+  <SiteLayout>
+    {await ArticlePage({
+      params: Promise.resolve({ slug: 'eisenhower-matrix' }),
+    })}
+  </SiteLayout>
+);
+
+const PAGES: [string, Page][] = [
+  ['/eisenhower-matrix', showHub()],
   [
     '/help',
     <SiteLayout key="help">
@@ -67,8 +72,8 @@ describe('Site pages', () => {
   });
 
   describe.each(PAGES)('%s', (_, page) => {
-    it('has a header with the logo, the theme and the way to the matrix only', () => {
-      show(page);
+    it('has a header with the logo, the theme and the way to the matrix only', async () => {
+      await show(page);
       const header = within(screen.getByRole('banner'));
 
       expect(
@@ -88,8 +93,8 @@ describe('Site pages', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('does not load the app ahead of a click', () => {
-      show(page);
+    it('does not load the app ahead of a click', async () => {
+      await show(page);
 
       const toMatrix = screen
         .getAllByRole('link')
@@ -101,8 +106,8 @@ describe('Site pages', () => {
       );
     });
 
-    it('has the footer, without the hint for the matrix keys', () => {
-      show(page);
+    it('has the footer, without the hint for the matrix keys', async () => {
+      await show(page);
       // Testing Library counts the "Last updated" footer inside main too
       const footer = screen.getAllByRole('contentinfo').at(-1)!;
 
@@ -114,14 +119,14 @@ describe('Site pages', () => {
     });
 
     it('has no axe violations', async () => {
-      show(page);
+      await show(page);
 
       expect(await axe(document.body)).toHaveNoViolations();
     });
   });
 
-  it('404 says so and leads to the matrix from the page itself', () => {
-    show(<NotFound />);
+  it('404 says so and leads to the matrix from the page itself', async () => {
+    await show(<NotFound />);
     const main = within(screen.getByRole('main'));
 
     expect(main.getByRole('heading', { level: 1 })).toHaveTextContent(
