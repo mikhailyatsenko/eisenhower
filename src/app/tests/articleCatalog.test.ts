@@ -2,7 +2,7 @@ import { getAllArticles } from '@/entities/article';
 import { articleSource, placeArticles } from './articleFiles';
 import { articleProblems } from './articleProblems';
 
-const LINK = '[Guide](/eisenhower-matrix)';
+const LINK = '[Hub](/eisenhower-matrix)';
 const SHOT =
   '<Screenshot src="/articles/cover.png" alt="A" width={12} height={6} />';
 
@@ -102,9 +102,33 @@ describe('The check of an Article', () => {
       `${LINK} [x](#gone)\n\n${SHOT}`,
       'broken link #gone',
     ],
+    [
+      'a link to a folder',
+      {},
+      `${LINK} [x](/articles)\n\n${SHOT}`,
+      'broken link /articles',
+    ],
+    [
+      'itself among related',
+      { related: ['checked'] },
+      undefined,
+      'related to itself',
+    ],
+    [
+      'related: all outside the hub',
+      { related: 'all' },
+      undefined,
+      'related: all is for the hub only',
+    ],
     ['no link to the hub', {}, SHOT, 'no link to the hub'],
   ])('stops %s', (_, frontmatter, body, problem) => {
     expect(problemsOf(frontmatter, body)).toEqual([problem]);
+  });
+
+  it('takes a link to a part of the hub', () => {
+    expect(problemsOf({}, `[Hub](/eisenhower-matrix#faq)\n\n${SHOT}`)).toEqual(
+      [],
+    );
   });
 
   it('asks no link to the hub from the hub', () => {

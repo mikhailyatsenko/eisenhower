@@ -1,6 +1,3 @@
-export {
-  generateMetadata,
-  generateStaticParams,
-  getRouteArticle,
-} from './route';
-export type { ArticleRouteProps } from './route';
+export { generateMetadata } from './generateMetadata';
+export { generateStaticParams } from './generateStaticParams';
+export { getRouteArticle } from './getRouteArticle';

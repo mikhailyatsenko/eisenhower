@@ -230,6 +230,14 @@ describe('An Article', () => {
   );
 });
 
+describe('A Markdown image', () => {
+  it('does not build: only a Screenshot has a size', async () => {
+    articles({ one: articleSource({}, '![A matrix](/a.png)') });
+
+    await expect(showArticle('one')).rejects.toThrow(/Screenshot.*\/a\.png/);
+  });
+});
+
 describe('Author note', () => {
   const body =
     '<AuthorNote todo="Why this app?" />\n\n<AuthorNote>I plan on Sundays.</AuthorNote>';

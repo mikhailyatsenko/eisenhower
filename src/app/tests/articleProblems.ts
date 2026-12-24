@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server.node';
@@ -9,7 +9,9 @@ import sitemap from '../../../app/sitemap';
 const HUB = 'eisenhower-matrix';
 
 const isPublicFile = (path: string) =>
-  existsSync(join(process.cwd(), 'public', path));
+  statSync(join(process.cwd(), 'public', path), {
+    throwIfNoEntry: false,
+  })?.isFile() ?? false;
 
 /** What keeps an Article from going out; an empty list when it can */
 export const articleProblems = (article: Article): string[] => {
@@ -27,7 +29,7 @@ export const articleProblems = (article: Article): string[] => {
     if (/^(https?:|mailto:)/.test(href)) return false;
     const [path, anchor] = href.split('#');
     if (!path) return !text.querySelector(`[id="${anchor}"]`);
-    return !pages.includes(path) && !(path !== '/' && isPublicFile(path));
+    return !pages.includes(path) && !isPublicFile(path);
   };
 
   const related = article.related === 'all' ? [] : article.related;
@@ -40,8 +42,13 @@ export const articleProblems = (article: Article): string[] => {
       .map((src) => `no image ${src}`),
     ...links.filter(isBroken).map((href) => `broken link ${href}`),
   ];
-  if (article.slug !== HUB && !links.includes(`/${HUB}`))
-    problems.push('no link to the hub');
+  if (related.includes(article.slug)) problems.push('related to itself');
+  if (article.slug !== HUB) {
+    if (article.related === 'all')
+      problems.push('related: all is for the hub only');
+    if (!links.some((href) => href.split('#')[0] === `/${HUB}`))
+      problems.push('no link to the hub');
+  }
 
   // A draft may still wait for these
   if (article.status === 'published') {

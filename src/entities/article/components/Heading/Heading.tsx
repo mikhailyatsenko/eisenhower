@@ -1,3 +1,4 @@
+import { Subheading } from '@/shared/ui/textSection';
 import { toAnchor } from '../../lib';
 
 interface HeadingProps {
@@ -16,10 +17,5 @@ export const SectionHeading = ({ children }: HeadingProps) => (
 
 /** `### Title` of a part of a section */
 export const PartHeading = ({ children }: HeadingProps) => (
-  <h3
-    id={toAnchor(children)}
-    className="pt-2 font-semibold text-gray-900 dark:text-gray-100"
-  >
-    {children}
-  </h3>
+  <Subheading id={toAnchor(children)}>{children}</Subheading>
 );

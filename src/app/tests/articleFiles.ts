@@ -15,7 +15,7 @@ const FRONTMATTER = {
   card: { title: 'Card title', text: 'Card text' },
 };
 
-const BODY = `Read the [guide](/eisenhower-matrix) first.
+const BODY = `Read the [hub](/eisenhower-matrix) first.
 
 <Screenshot src="/articles/cover.png" alt="A filled matrix" width={1200} height={630} />
 `;

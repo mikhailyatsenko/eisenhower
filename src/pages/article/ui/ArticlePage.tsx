@@ -2,7 +2,8 @@ import { ArticleBody, Byline, getArticleJsonLd } from '@/entities/article';
 import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
 import { TextPage } from '@/shared/ui/textPage';
 import { RelatedArticles } from '../components/RelatedArticles';
-import { ArticleRouteProps, getRouteArticle } from '../lib';
+import { getRouteArticle } from '../lib';
+import type { ArticleRouteProps } from '../types';
 
 // Server component: the whole text is in the HTML for readers and search
 export const ArticlePage = async (props: ArticleRouteProps) => {
