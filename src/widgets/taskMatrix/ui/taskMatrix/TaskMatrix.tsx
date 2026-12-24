@@ -13,7 +13,7 @@ import {
   moveTask,
   restoreTask,
 } from '@/features/undo';
-import { QuadrantSlots } from '@/entities/matrixLayout';
+import { QuadrantSlots, useIsMatrixLoaded } from '@/entities/matrixLayout';
 import { useAuth } from '@/shared/api/auth';
 import { forgetSignOut, useIsSignedOut } from '@/shared/api/cloudMatrix';
 import { useSyncStore } from '@/shared/stores/syncStore';
@@ -25,11 +25,7 @@ import {
   useIsTaskStoreRestored,
   useTaskStore,
 } from '@/shared/stores/tasksStore';
-import {
-  openInlineAddAction,
-  useIsUIStoreRestored,
-  useUIStore,
-} from '@/shared/stores/uiStore';
+import { openInlineAddAction, useUIStore } from '@/shared/stores/uiStore';
 import { LoaderFullScreen } from '@/shared/ui/loader';
 import { NoSignUpLine } from '../../components/NoSignUpLine';
 import { SignedOutLine } from '../../components/SignedOutLine';
@@ -75,14 +71,10 @@ export const TaskMatrix: React.FC = () => {
   if (!isCompletedShown && completedLimit !== COMPLETED_PAGE_SIZE) {
     setCompletedLimit(COMPLETED_PAGE_SIZE);
   }
-  // The server's HTML doesn't know the stored view: neither view flashes
-  const isUIStoreRestored = useIsUIStoreRestored();
   const fullScreenQuadrant = useUIStore((state) => state.fullScreenQuadrant);
   const matrixRef = useRef<HTMLDivElement>(null);
 
-  // Until the cloud Matrix arrives, from the moment the user is known: the
-  // device's tasks never flash in between. An error doesn't hide the Matrix.
-  const isCloudLoaded = useTaskStore((state) => state.isCloudLoaded);
+  const isMatrixLoaded = useIsMatrixLoaded({ user, isLoading });
 
   const isInCloudStorage = useTaskStore((state) => state.isInCloud);
   const isAwaitingServer = useSyncStore((state) => state.isAwaitingServer);
@@ -116,7 +108,7 @@ export const TaskMatrix: React.FC = () => {
     wasEmptyForAnonymous.current = isEmptyForAnonymous;
   }, [isAnonymousRestored, isDeviceMatrixEmpty, isEmptyForAnonymous]);
 
-  if (isLoading || !isUIStoreRestored || (user && !isCloudLoaded)) {
+  if (!isMatrixLoaded) {
     // The view tabs are already in the header: their panel is here too
     return (
       <ViewPanel>

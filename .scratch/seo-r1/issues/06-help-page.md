@@ -15,12 +15,12 @@
 - [x] В manifest имя «Eisenhower Matrix», все указанные иконки существуют.
 - [x] Проверки раздела «How to use the app» из `serverPages.test` переехали на `/help`. Есть тесты на обе ссылки, футер, sitemap и manifest. axe на `/help`.
 - [x] Чек-лист: раздел U дополнен; поправлены D (страница метода, футер), F (пункт про «How to use the app»), H («On a phone»), I (ссылка шпаргалки).
-- [ ] Когда закрыты тикеты 02–06, предложить PR `seo-r1` → `main` (срез U). На preview повторный запрос страницы отдаёт `x-vercel-cache: HIT`.
+- [x] Когда закрыты тикеты 02–06, предложить PR `seo-r1` → `main` (срез U). На preview повторный запрос страницы отдаёт `x-vercel-cache: HIT`.
 
 ## Comments
 
 - 24.12.2026: контактный адрес в футере — `yatsenkomike@gmail.com` (решение автора, тикет 01). Сейчас в `Footer.tsx` другой, заменить.
-- **Последний пункт не отмечен намеренно:** PR и `x-vercel-cache: HIT` на preview делает координатор после code-review. Тикет это не держит.
+- **Последний пункт закрыт 24.12.2026:** PR #36 смержен, на проде `x-vercel-cache: HIT`.
 - **Сборка, 24.12.2026.** Все роуты `○ (Static)`. First Load JS в таблице: `/eisenhower-matrix`, `/help` и `/privacy` 109 КБ, 404 106 КБ, `/` 307 КБ. По скриптам в HTML (gzip, без polyfills): три текстовые страницы 111,8 КБ, 404 111,6 КБ, чанков `(app)` и Firebase нет; `/` 315,5 КБ. `next start` отдаёт `/help` с `x-nextjs-cache: HIT`.
 - **Тексты.** При переносе поправлено то, что разошлось с приложением: вид переключают «Matrix» и «List» (было «button at the top of the page»), Completed — в конце List view, вошедший хранит задачи в аккаунте (было «you can keep tasks in the cloud»). Добавлена строка о том, какие бывают дедлайны: раньше были только клавиши.
 - **Ссылка на метод.** В начале `/help` стоит «New to the method? Start with the Eisenhower Matrix guide»: «How it works →» раньше вела новичка на рассказ о методе. На странице метода отсылок к инструкции нет, кроме ссылки Help в футере.
