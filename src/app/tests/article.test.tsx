@@ -118,6 +118,10 @@ describe('An Article', () => {
     expect(
       page.getByRole('link', { name: 'Mykhailo Yatsenko' }),
     ).toHaveAttribute('href', '/about');
+    // The name is next to it: a screen reader hears it once
+    expect(
+      document.querySelector('img[src="/about/mykhailo-yatsenko.jpg"]'),
+    ).toHaveAttribute('alt', '');
   });
 
   it('ends with its related Articles and the way to the matrix', async () => {

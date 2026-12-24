@@ -1,3 +1,4 @@
+export { AUTHOR } from './consts';
 export {
   getAllArticles,
   getArticleJsonLd,

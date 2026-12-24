@@ -3,6 +3,7 @@ import Link from 'next/link';
 const LINKS = [
   { href: '/eisenhower-matrix', label: 'Eisenhower Matrix guide' },
   { href: '/help', label: 'Help' },
+  { href: '/about', label: 'About' },
   { href: '/privacy', label: 'Privacy' },
 ];
 

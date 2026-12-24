@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server.node';
 import ArticlePage from '../../../app/(site)/[slug]/page';
+import AboutPage from '../../../app/(site)/about/page';
 import HelpPage from '../../../app/(site)/help/page';
 import SiteLayout from '../../../app/(site)/layout';
 import PrivacyPage from '../../../app/(site)/privacy/page';
@@ -51,6 +52,12 @@ const PAGES: [string, Page][] = [
     '/help',
     <SiteLayout key="help">
       <HelpPage />
+    </SiteLayout>,
+  ],
+  [
+    '/about',
+    <SiteLayout key="about">
+      <AboutPage />
     </SiteLayout>,
   ],
   [

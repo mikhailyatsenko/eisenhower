@@ -212,6 +212,7 @@ describe('Server pages', () => {
         { url: `${SITE_URL}/`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/eisenhower-matrix`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/help`, lastModified: '2026-12-24' },
+        { url: `${SITE_URL}/about`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/privacy`, lastModified: '2026-04-26' },
       ]);
     });
