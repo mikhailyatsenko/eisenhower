@@ -10,8 +10,13 @@ export interface ToastAction {
 export interface ToastContent {
   message: string;
   action?: ToastAction;
-  /** Doesn't go out after 6 s: stays until swiped away or replaced */
-  isPersistent?: boolean;
+  /** How long the toast is shown, pauses aside; 6 s by default */
+  durationMs?: number;
+  /** Adds a × after the action, which only takes the toast off */
+  closeButton?: {
+    /** The × goes with the toast: where the focus goes from it */
+    moveFocus: () => void;
+  };
 }
 
 export interface Toast extends ToastContent {

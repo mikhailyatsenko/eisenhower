@@ -1,3 +1,4 @@
+import { focusMatrix } from '@/entities/matrixLayout';
 import type { CloudSnapshot, SyncFailure } from '@/shared/api/cloudMatrix';
 import { waitForPendingWrites } from '@/shared/api/cloudMatrix';
 import {
@@ -15,6 +16,9 @@ import type { MatrixTasks, MigrationPlan, MigrationQuestion } from '../types';
 import { dropDeletedFromDevice } from './dropDeletedFromDevice';
 import { isMigrationRefused, refuseMigration } from './refusal';
 
+/** Longer than other toasts: the user didn't ask for the move */
+const MOVED_TOAST_DURATION_MS = 30_000;
+
 const movedMessage = (count: number) =>
   `${taskCount(count)} moved to your account`;
 
@@ -26,8 +30,8 @@ const matrixIds = ({ tasks, completedTasks }: MatrixTasks) =>
 
 /**
  * Moves the device's Matrix into the signed-in user's cloud once the cloud
- * is known. Into an empty cloud it goes at once, with a toast that stays
- * until the user changes the Matrix; into a cloud with its own tasks only
+ * is known. Into an empty cloud it goes at once, with a toast that goes
+ * after 30 seconds, with its × or once the user changes the Matrix; into a cloud with its own tasks only
  * after `ask` gets "Add", and "Don't add" is a refusal, like Undo. The
  * device lets go of a task only once the server has it, so a lost network,
  * a closed tab or a refusal loses nothing: the next start finds the tasks in
@@ -100,7 +104,8 @@ export const startMigration = (
   ) => {
     const toastId = showToast({
       message: movedMessage(count),
-      isPersistent: true,
+      durationMs: MOVED_TOAST_DURATION_MS,
+      closeButton: { moveFocus: focusMatrix },
       action: {
         label: 'Undo',
         shortcutKey: 'z',

@@ -13,7 +13,11 @@ import {
   moveTask,
   restoreTask,
 } from '@/features/undo';
-import { QuadrantSlots, useIsMatrixLoaded } from '@/entities/matrixLayout';
+import {
+  MATRIX_GROUP_ID,
+  QuadrantSlots,
+  useIsMatrixLoaded,
+} from '@/entities/matrixLayout';
 import { useAuth } from '@/shared/api/auth';
 import { forgetSignOut, useIsSignedOut } from '@/shared/api/cloudMatrix';
 import { useSyncStore } from '@/shared/stores/syncStore';
@@ -138,6 +142,7 @@ export const TaskMatrix: React.FC = () => {
         {/* Focus lands here, not on <body>, when the matrix has no task left */}
         <div
           ref={matrixRef}
+          id={MATRIX_GROUP_ID}
           role="group"
           aria-label="Task matrix"
           tabIndex={-1}

@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { getAccountSignIn } from './account';
 import { axe } from './axe';
 import { list } from './drag';
@@ -17,6 +17,8 @@ const DEVICE_TASKS = {
 const MOVED = '3 tasks moved to your account';
 
 const toast = () => screen.getByRole('status', { name: 'Notifications' });
+
+const dismissButton = () => screen.getByRole('button', { name: 'Dismiss' });
 
 const tasksIn = (title: string) =>
   within(list(title))
@@ -67,7 +69,7 @@ describe('Migration into an empty account', () => {
     expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 
-  it('keeps the toast past 6 seconds until the matrix changes', async () => {
+  it('keeps the toast past 6 seconds, and takes it off when the matrix changes', async () => {
     jest.useFakeTimers();
     const { user } = await renderHomePage({ tasks: DEVICE_TASKS });
 
@@ -87,7 +89,92 @@ describe('Migration into an empty account', () => {
     );
 
     expect(toast()).not.toHaveTextContent(MOVED);
+    // The next toast is an ordinary one: 6 seconds, no ×
+    expect(toast()).toHaveTextContent('Task completed');
+    expect(
+      screen.queryByRole('button', { name: 'Dismiss' }),
+    ).not.toBeInTheDocument();
+    await user.unhover(screen.getByRole('button', { name: 'Undo' }));
+    await advance(6_000);
+    expect(toast()).toBeEmptyDOMElement();
   });
+
+  it('takes the toast off after 30 seconds, and Ctrl+Z with it', async () => {
+    jest.useFakeTimers();
+    const { user, cloud } = await renderHomePage({ tasks: DEVICE_TASKS });
+
+    await signIn(user);
+    await advance(29_000);
+    expect(toast()).toHaveTextContent(MOVED);
+
+    await advance(1_000);
+    expect(toast()).toBeEmptyDOMElement();
+
+    await user.keyboard('{Control>}z{/Control}');
+
+    expectDeviceTasksShown();
+    expect(cloud.serverTasks().ImportantUrgent).toEqual([
+      'Pay rent',
+      'Call the bank',
+    ]);
+  });
+
+  it('holds the 30 seconds while the focus is on the toast or the tab is away', async () => {
+    jest.useFakeTimers();
+    const { user } = await renderHomePage({ tasks: DEVICE_TASKS });
+
+    await signIn(user);
+    await advance(20_000);
+    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    await advance(60_000);
+    expect(toast()).toHaveTextContent(MOVED);
+
+    act(() => (document.activeElement as HTMLElement).blur());
+    fireEvent.blur(window);
+    await advance(60_000);
+    expect(toast()).toHaveTextContent(MOVED);
+
+    fireEvent.focus(window);
+    await advance(9_000);
+    expect(toast()).toHaveTextContent(MOVED);
+    await advance(1_000);
+    expect(toast()).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    ['a click', (user: User) => user.click(dismissButton())],
+    [
+      'the keyboard',
+      async (user: User) => {
+        screen.getByRole('button', { name: 'Undo' }).focus();
+        await user.tab();
+        expect(dismissButton()).toHaveFocus();
+        await user.keyboard('{Enter}');
+      },
+    ],
+  ])(
+    'is dismissed with %s: the tasks stay in the account, the focus goes to the matrix',
+    async (_, dismiss) => {
+      const { user, cloud } = await renderHomePage({ tasks: DEVICE_TASKS });
+
+      await signIn(user);
+      await dismiss(user);
+
+      expect(toast()).toBeEmptyDOMElement();
+      expect(
+        screen.queryByRole('button', { name: 'Undo' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Task matrix' })).toHaveFocus();
+
+      await user.keyboard('{Control>}z{/Control}');
+
+      expectDeviceTasksShown();
+      expect(cloud.serverTasks()).toMatchObject({
+        ImportantUrgent: ['Pay rent', 'Call the bank'],
+        NotImportantUrgent: ['Book the flights'],
+      });
+    },
+  );
 
   it('goes away with the first task added', async () => {
     const { user } = await renderHomePage({ tasks: DEVICE_TASKS });
