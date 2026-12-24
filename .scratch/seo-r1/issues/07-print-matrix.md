@@ -2,7 +2,7 @@
 
 **What to build:** Пользователь нажимает Print в шапке или Ctrl/Cmd+P и получает свою Matrix на листе сеткой 2×2, на бумаге или в PDF. Это весь срез V [спеки](../spec.md), раздел «V. Печать Matrix». Решение: [Продуктовые функции](../../seo/issues/06-seo-driven-product-features.md).
 
-**Blocked by:** 01, 02, 04, 05, 06 (срез U закрыт).
+**Blocked by:** 02, 04, 05, 06 (срез U закрыт; материалы About из 01 его не держат).
 
 **Status:** ready-for-agent
 
