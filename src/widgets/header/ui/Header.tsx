@@ -19,6 +19,8 @@ export const Header = ({ viewTabs, action }: HeaderProps) => (
   <header className="bg-background/70 flex h-14 items-center gap-1 border-b border-gray-200 px-2 backdrop-blur-xl sm:px-4 dark:border-gray-800">
     <Link
       href="/"
+      // A text page would load the whole app with Firebase ahead of a click
+      prefetch={false}
       className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-1 font-semibold text-gray-900 focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:outline-none dark:text-gray-100 dark:focus-visible:ring-indigo-300"
     >
       <Logo />

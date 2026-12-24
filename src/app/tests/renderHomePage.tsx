@@ -1,9 +1,9 @@
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import Cookies from 'js-cookie';
 import { StrictMode } from 'react';
-import { renderToString } from 'react-dom/server.node';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server.node';
 import { HomePage } from '@/pages/home';
+import { ThemeScript } from '@/features/toggleTheme';
 import {
   MatrixKey,
   STORAGE_KEY,
@@ -62,9 +62,15 @@ export interface Viewport {
   pointer: 'fine' | 'coarse';
   /** CSS pixels; below 640 is the phone layout */
   width: number;
+  /** The system theme */
+  colorScheme: 'light' | 'dark';
 }
 
-const DESKTOP: Viewport = { pointer: 'fine', width: 1280 };
+const DESKTOP: Viewport = {
+  pointer: 'fine',
+  width: 1280,
+  colorScheme: 'light',
+};
 
 let viewport: Viewport = DESKTOP;
 type ChangeListener = (event: MediaQueryListEvent) => void;
@@ -93,9 +99,9 @@ const matchesFeature = (feature: string) => {
       return viewport.width <= parseFloat(value);
     case 'min-width':
       return viewport.width >= parseFloat(value);
-    // Light theme, motion allowed
     case 'prefers-color-scheme':
-      return value === 'light';
+      return value === viewport.colorScheme;
+    // Motion allowed
     case 'prefers-reduced-motion':
       return value === 'no-preference';
     default:
@@ -158,6 +164,21 @@ const applyViewport = (next: Viewport) => {
   window.dispatchEvent(new Event('resize'));
 };
 
+/**
+ * Loads the document as the browser does before the first paint: <html> comes
+ * from the server without a theme, then the inline script in <head> runs
+ */
+const loadDocument = () => {
+  document.documentElement.classList.remove('dark');
+  const head = document.createElement('div');
+  head.innerHTML = renderToStaticMarkup(<ThemeScript />);
+  // A script set through innerHTML doesn't run, one made by hand does
+  const script = document.createElement('script');
+  script.textContent = head.querySelector('script')!.textContent;
+  document.head.append(script);
+  script.remove();
+};
+
 type SeedTask = string | Task;
 
 export interface RenderHomePageOptions {
@@ -205,7 +226,6 @@ export const renderHomePage = async ({
   useUIStore.setState(useUIStore.getInitialState(), true);
   dismissToast();
   localStorage.clear();
-  Cookies.remove('theme');
   resetFakeCloud(signedIn, cloudOptions);
   mediaQueryLists.clear();
   viewport = { ...DESKTOP, ...viewportOverrides };
@@ -256,6 +276,7 @@ export const renderHomePage = async ({
       <PrivacyPage />
     </SiteLayout>,
   );
+  loadDocument();
   let result = render(page);
   await settle();
 
@@ -295,6 +316,7 @@ export const renderHomePage = async ({
      */
     reload: async () => {
       await reopen();
+      loadDocument();
       result = render(page);
       await settle();
     },
@@ -309,6 +331,7 @@ export const renderHomePage = async ({
       );
       // The server has no localStorage: its HTML knows nothing stored
       container.innerHTML = renderToString(page);
+      loadDocument();
       const serverHtml = container.cloneNode(true) as HTMLElement;
       result = render(page, { container, hydrate: true });
       await settle();
@@ -324,7 +347,7 @@ export const renderHomePage = async ({
       result.rerender(page);
       await settle();
     },
-    /** Switches pointer and width mid-test, firing matchMedia and resize */
+    /** Switches pointer, width or system theme mid-test, firing matchMedia and resize */
     setViewport: (next: Partial<Viewport>) =>
       act(() => applyViewport({ ...viewport, ...next })),
   };

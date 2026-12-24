@@ -10,6 +10,8 @@ interface OpenMatrixLinkProps {
 export const OpenMatrixLink = ({ size = 'medium' }: OpenMatrixLinkProps) => (
   <Link
     href="/"
+    // A text page would load the whole app with Firebase ahead of a click
+    prefetch={false}
     className={twMerge(
       'inline-flex items-center rounded-lg bg-amber-700 px-6 py-3 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-300',
       size === 'small' &&

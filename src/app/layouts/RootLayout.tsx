@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import '../styles';
-import { cookies } from 'next/headers';
+import { ThemeScript } from '@/features/toggleTheme';
 import { SITE_URL } from '@/shared/consts';
 import { Favicons } from '@/shared/lib/Favicons';
 import { HeadScripts } from '@/shared/lib/HeadScripts';
@@ -24,17 +24,16 @@ export const metadata: Metadata = {
   description: 'Organize your priorities and workload',
 };
 
-export async function RootLayout({
+export function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = cookies();
-  const themeCookie = (await cookieStore).get('theme');
-
   return (
-    <html lang="en" className={themeCookie?.value === 'dark' ? 'dark' : ''}>
+    // ThemeScript changes the class before hydration
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <ThemeScript />
         <HeadScripts />
         <Favicons />
         <meta name="msapplication-TileColor" content="#ffffff" />

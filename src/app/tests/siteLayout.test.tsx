@@ -19,6 +19,17 @@ jest.mock('@/shared/config/firebaseConfig', () => {
   throw new Error('A site page loads the Firebase app');
 });
 
+// Next prefetches a link only in a production build: show what it is told
+jest.mock('next/link', () => {
+  const Link = jest.requireActual('next/link').default;
+  return {
+    __esModule: true,
+    default: (props: { prefetch?: boolean }) => (
+      <Link {...props} data-prefetch={String(props.prefetch)} />
+    ),
+  };
+});
+
 const show = (page: React.ReactElement) => {
   document.body.innerHTML = renderToString(page);
 };
@@ -60,7 +71,7 @@ describe('Site pages', () => {
         .getAllByRole('link')
         .forEach((link) => expect(link).toHaveAttribute('href', '/'));
       expect(
-        header.getByRole('button', { name: /^Switch to/ }),
+        header.getByRole('button', { name: 'Switch theme' }),
       ).toBeInTheDocument();
       // No account and no view tabs
       expect(header.getAllByRole('button')).toHaveLength(1);
@@ -68,6 +79,19 @@ describe('Site pages', () => {
       expect(
         screen.queryByRole('status', { name: 'Sync status' }),
       ).not.toBeInTheDocument();
+    });
+
+    it('does not load the app ahead of a click', () => {
+      show(page);
+
+      const toMatrix = screen
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('href') === '/');
+
+      expect(toMatrix.length).toBeGreaterThanOrEqual(2);
+      toMatrix.forEach((link) =>
+        expect(link).toHaveAttribute('data-prefetch', 'false'),
+      );
     });
 
     it('has the footer, without the hint for the matrix keys', () => {

@@ -6,6 +6,8 @@ export const PrivacyPage = () => {
     <div className="relative z-[1] mx-auto w-[calc(100%-48px)] py-12 lg:w-2/3">
       <Link
         href="/"
+        // Would load the whole app with Firebase ahead of a click
+        prefetch={false}
         className="mb-6 inline-block text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
       >
         ← Back to Home
