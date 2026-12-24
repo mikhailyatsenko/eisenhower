@@ -1,1 +1,2 @@
-export { toggleTheme, useIsDark } from './useIsDark';
+export { toggleTheme } from './themeStore';
+export { useIsDark } from './useIsDark';

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React from 'react';
+import { TextPage } from '@/shared/ui/textPage';
 import { LAST_UPDATED } from '../consts';
 
 const LAST_UPDATED_TEXT = new Date(LAST_UPDATED).toLocaleDateString('en-US', {
@@ -9,7 +10,7 @@ const LAST_UPDATED_TEXT = new Date(LAST_UPDATED).toLocaleDateString('en-US', {
 
 export const PrivacyPage = () => {
   return (
-    <div className="relative z-[1] mx-auto w-[calc(100%-48px)] py-12 lg:w-2/3">
+    <TextPage>
       <Link
         href="/"
         // Would load the whole app with Firebase ahead of a click
@@ -91,6 +92,6 @@ export const PrivacyPage = () => {
       <footer className="mt-12 text-sm text-gray-500">
         <p>Last updated: {LAST_UPDATED_TEXT}</p>
       </footer>
-    </div>
+    </TextPage>
   );
 };

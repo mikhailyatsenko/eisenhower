@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { renderHomePage } from './renderHomePage';
 
 describe('Footer', () => {
-  it('links to the guide, the Help page and the privacy policy', async () => {
+  it('links to the Article, the Help page and the privacy policy', async () => {
     await renderHomePage();
 
     const links = within(screen.getByRole('contentinfo')).getAllByRole('link');

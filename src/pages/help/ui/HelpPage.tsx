@@ -8,7 +8,8 @@ import {
 import { MATRIX_KEYS, QUADRANTS } from '@/shared/consts/quadrants';
 import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
 import { ShortcutsTable } from '@/shared/ui/shortcutsTable';
-import { Questions, TextSection } from '@/shared/ui/textSection';
+import { TextPage } from '@/shared/ui/textPage';
+import { Questions, Subheading, TextSection } from '@/shared/ui/textSection';
 
 const FAQ = [
   {
@@ -24,7 +25,7 @@ const FAQ = [
 
 // Server component: the whole text is in the HTML for readers and search
 export const HelpPage = () => (
-  <div className="relative z-[1] mx-auto w-[calc(100%-48px)] py-12 lg:w-2/3">
+  <TextPage>
     <h1 className="mb-4 text-4xl font-bold">
       Help: how the Eisenhower Matrix app works
     </h1>
@@ -80,9 +81,7 @@ export const HelpPage = () => (
           matrix takes you there.
         </li>
       </ul>
-      <h3 className="pt-2 font-semibold text-gray-900 dark:text-gray-100">
-        On a phone
-      </h3>
+      <Subheading>On a phone</Subheading>
       <ul className="list-disc space-y-2 pl-5">
         <li>
           All four quadrants fit on one screen. Tap a quadrant&apos;s title to
@@ -100,9 +99,7 @@ export const HelpPage = () => (
           another place or quadrant.
         </li>
       </ul>
-      <h3 className="pt-2 font-semibold text-gray-900 dark:text-gray-100">
-        Keyboard
-      </h3>
+      <Subheading>Keyboard</Subheading>
       <p>
         The whole matrix is one Tab stop: Tab takes you to the task you last
         selected, or to the first one; in an empty matrix, to the button that
@@ -110,9 +107,7 @@ export const HelpPage = () => (
         press ? to see them.
       </p>
       <ShortcutsTable shortcuts={MATRIX_SHORTCUTS} />
-      <h3 className="pt-2 font-semibold text-gray-900 dark:text-gray-100">
-        Choosing a deadline
-      </h3>
+      <Subheading>Choosing a deadline</Subheading>
       <ShortcutsTable shortcuts={DEADLINE_SHORTCUTS} />
     </TextSection>
 
@@ -127,5 +122,5 @@ export const HelpPage = () => (
     </TextSection>
 
     <OpenMatrixLink />
-  </div>
+  </TextPage>
 );

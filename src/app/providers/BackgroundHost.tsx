@@ -1,17 +1,7 @@
 'use client';
 
-import {
-  ComponentType,
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
-
-type RunInBackground = (component: ComponentType) => void;
-
-const BackgroundContext = createContext<RunInBackground>(() => {});
+import { ComponentType, useCallback, useState } from 'react';
+import { BackgroundContext, RunInBackground } from './BackgroundContext';
 
 /**
  * Sits in the root layout and keeps what a page has handed over mounted
@@ -32,10 +22,4 @@ export const BackgroundHost = ({ children }: { children: React.ReactNode }) => {
       {Background && <Background />}
     </BackgroundContext>
   );
-};
-
-/** Hands the component, which must stay the same, over to the root layout */
-export const useRunInBackground = (component: ComponentType) => {
-  const run = useContext(BackgroundContext);
-  useEffect(() => run(component), [run, component]);
 };

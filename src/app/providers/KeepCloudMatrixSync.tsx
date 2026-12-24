@@ -1,7 +1,7 @@
 'use client';
 
-import { useRunInBackground } from './BackgroundHost';
 import { CloudMatrixSync } from './CloudMatrixSync';
+import { useRunInBackground } from './useRunInBackground';
 
 /**
  * Starts the cloud subscription with the matrix page and leaves it on when

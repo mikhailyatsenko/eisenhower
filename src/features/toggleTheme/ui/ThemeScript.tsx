@@ -2,6 +2,8 @@ import { DARK_SYSTEM_QUERY, THEME_KEY } from '../consts';
 
 // Runs in the browser as it is written, past the compiler, so it's old syntax.
 // The theme used to be in a session cookie: the first visit moves it.
+// The rule for the theme is written in update() of model/themeStore too:
+// change both.
 const SCRIPT = `(function () {
   var theme;
   try {

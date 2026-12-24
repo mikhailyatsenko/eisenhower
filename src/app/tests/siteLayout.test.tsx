@@ -38,7 +38,7 @@ const show = (page: React.ReactElement) => {
 const PAGES: [string, React.ReactElement][] = [
   [
     '/eisenhower-matrix',
-    <SiteLayout key="guide">
+    <SiteLayout key="eisenhower-matrix">
       <EisenhowerMatrixPage />
     </SiteLayout>,
   ],

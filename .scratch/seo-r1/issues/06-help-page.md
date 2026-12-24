@@ -30,3 +30,5 @@
 - **Код.** Раздел с заголовком и список вопросов нужны двум страницам, поэтому они в `shared/ui/textSection`.
 - **В Chrome проверено** на `next start`: `/help` и `/eisenhower-matrix` на 1280 и 320px в обеих темах, горизонтальной прокрутки нет; переходы «How it works →», «Full help →», футер и обратно без перезагрузки и ошибок в консоли.
 - **Только руками:** раздел U чек-листа, «Help page» (VoiceOver, настоящий телефон).
+- **Code-review, рефакторинг.** Колонка текстовой страницы — `shared/ui/textPage` (`as="article"` для Article), подзаголовок — `Subheading` в `shared/ui/textSection`. У 404 вместе с общей колонкой появились `relative z-[1]`, как у остальных; на вид это не влияет. Внутренние имена с «guide» убраны, видимая подпись «Eisenhower Matrix guide» прежняя. Две отсылки чек-листа к инструкции (разделы I и T) ведут на `/help`.
+- **Сборка после правок code-review.** По скриптам в HTML (gzip, без polyfills): `/eisenhower-matrix`, `/help`, `/privacy` 112,2 КБ, 404 112,0 КБ, чанков `(app)` и Firebase нет.

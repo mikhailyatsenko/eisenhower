@@ -1,5 +1,6 @@
 import { MATRIX_KEYS, MatrixKey, QUADRANTS } from '@/shared/consts/quadrants';
 import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
+import { TextPage } from '@/shared/ui/textPage';
 import { Questions, TextSection } from '@/shared/ui/textSection';
 
 // What to do with a task in each quadrant
@@ -34,7 +35,7 @@ const FAQ = [
 
 // Server component: the whole text is in the HTML for readers and search
 export const EisenhowerMatrixPage = () => (
-  <article className="relative z-[1] mx-auto w-[calc(100%-48px)] py-12 lg:w-2/3">
+  <TextPage as="article">
     <h1 className="mb-8 text-4xl font-bold">
       The Eisenhower Matrix: prioritize tasks by urgency and importance
     </h1>
@@ -87,5 +88,5 @@ export const EisenhowerMatrixPage = () => (
     </TextSection>
 
     <OpenMatrixLink />
-  </article>
+  </TextPage>
 );
