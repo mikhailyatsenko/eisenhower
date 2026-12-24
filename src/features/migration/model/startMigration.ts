@@ -33,7 +33,8 @@ const matrixIds = ({ tasks, completedTasks }: MatrixTasks) =>
  * the cloud and just clears them.
  * Undo takes them out of the cloud, back to the device, and no move is
  * offered again while the user stays signed in. Returns the stop, for
- * sign-out and page close.
+ * sign-out and leaving the page: the toast goes too, as no one would take it
+ * off when the Matrix changes.
  */
 export const startMigration = (
   uid: string,
@@ -44,6 +45,7 @@ export const startMigration = (
   let lastSnapshot: CloudSnapshot | null = null;
   let checkServerSnapshot: (() => void) | null = null;
   let stopWatchingMatrix: (() => void) | null = null;
+  let movedToastId: number | null = null;
 
   /** The latest snapshot once it is the server's, with nothing pending */
   const serverSnapshot = () =>
@@ -104,6 +106,7 @@ export const startMigration = (
         },
       },
     });
+    movedToastId = toastId;
     stopWatchingMatrix = listenToMatrixChanges(() => {
       dismissToast(toastId);
       stopWatching();
@@ -148,7 +151,7 @@ export const startMigration = (
     });
   };
 
-  const stopListening = listenToCloudSnapshots((snapshot, isKnown) => {
+  const stopListening = listenToCloudSnapshots(uid, (snapshot, isKnown) => {
     lastSnapshot = snapshot;
     checkServerSnapshot?.();
     if (isDecided || !isKnown) return;
@@ -160,5 +163,6 @@ export const startMigration = (
     isStopped = true;
     stopListening();
     stopWatching();
+    if (movedToastId !== null) dismissToast(movedToastId);
   };
 };

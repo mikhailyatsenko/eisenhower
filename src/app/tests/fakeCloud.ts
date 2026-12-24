@@ -325,17 +325,8 @@ export interface CloudOptions {
 
 const SEED_DATE = new Date('2026-09-20T10:00:00.000Z');
 
-/** Starts a test from a clean slate: a new server, device and user */
-export const resetFakeCloud = (
-  signedIn: SignedInUser | undefined,
-  {
-    tasks = {},
-    completedTasks = [],
-    deviceCache = 'warm',
-    network: startNetwork = 'online',
-  }: CloudOptions = {},
-) => {
-  server = new Map();
+const toDocs = (tasks: NonNullable<CloudOptions['tasks']>): Docs => {
+  const docs: Docs = new Map();
   (Object.keys(tasks) as MatrixKey[]).forEach((quadrantKey) => {
     tasks[quadrantKey]!.forEach((seed, order) => {
       const task =
@@ -346,9 +337,23 @@ export const resetFakeCloud = (
               createdAt: SEED_DATE,
             }
           : seed;
-      server.set(task.id, { task, quadrantKey, order, completed: false });
+      docs.set(task.id, { task, quadrantKey, order, completed: false });
     });
   });
+  return docs;
+};
+
+/** Starts a test from a clean slate: a new server, device and user */
+export const resetFakeCloud = (
+  signedIn: SignedInUser | undefined,
+  {
+    tasks = {},
+    completedTasks = [],
+    deviceCache = 'warm',
+    network: startNetwork = 'online',
+  }: CloudOptions = {},
+) => {
+  server = toDocs(tasks);
   completedTasks.forEach((task, order) => {
     server.set(task.id, {
       task,
@@ -432,6 +437,41 @@ export const cloud = {
       user = null;
       notifyUser();
     }),
+  /** Sign out in another tab: it asks for the device to be cleared first */
+  signOutInAnotherTab: () =>
+    act(async () => {
+      localStorage.setItem('eisenhower-clear-cloud-device', 'true');
+      localStorage.setItem('eisenhower-signed-out', 'true');
+      user = null;
+      notifyUser();
+    }),
+  /**
+   * Another tab signs out and in with another account so fast that this one
+   * never hears "no user". The server now answers with that account's tasks.
+   */
+  switchAccountInAnotherTab: (
+    { displayName, email, uid }: SignedInUser,
+    tasks: NonNullable<CloudOptions['tasks']>,
+  ) =>
+    act(async () => {
+      queue = [];
+      cache = new Map();
+      isCacheWarm = false;
+      server = toDocs(tasks);
+      user = {
+        uid,
+        displayName,
+        email: email ?? `${displayName.toLowerCase()}@example.com`,
+        photoURL: null,
+      };
+      lastUser = user;
+      notifyUser();
+    }),
+  /** Live subscriptions to the Matrix and to the user */
+  subscriptions: () => ({
+    matrix: listeners.size,
+    user: userListeners.size,
+  }),
   /** Another tab keeps IndexedDB open, so clearing the device fails */
   holdDeviceInAnotherTab: () => {
     isDeviceHeld = true;

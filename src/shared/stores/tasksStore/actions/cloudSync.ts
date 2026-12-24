@@ -32,7 +32,13 @@ let isCacheEmpty = false;
 let stopWatchingSync: (() => void) | null = null;
 
 type SnapshotListener = (snapshot: CloudSnapshot, isKnown: boolean) => void;
-const snapshotListeners = new Set<SnapshotListener>();
+interface UserSnapshotListener {
+  userId: string;
+  listener: SnapshotListener;
+}
+const snapshotListeners = new Set<UserSnapshotListener>();
+/** The latest snapshot of the live subscription, for a listener that comes later */
+let lastSnapshot: { snapshot: CloudSnapshot; isKnown: boolean } | null = null;
 const matrixChangeListeners = new Set<() => void>();
 
 const hasTasks = ({ tasks, completedTasks }: CloudSnapshot) =>
@@ -97,6 +103,12 @@ const applySnapshot = (snapshot: CloudSnapshot) => {
   if (isSelectionRemoved) selectTaskAction(null);
 };
 
+const tellListener = ({ userId, listener }: UserSnapshotListener) => {
+  // Another user's Matrix until the subscription follows a change of account
+  if (userId !== uid || !lastSnapshot) return;
+  listener(lastSnapshot.snapshot, lastSnapshot.isKnown);
+};
+
 /** The Matrix's Storage becomes the cloud while subscribed, the device after */
 const resetCloudMatrix = (isInCloud: boolean) =>
   useTaskStore.setState((state) => {
@@ -119,8 +131,8 @@ const listen = (userId: string, isReload: boolean) => {
       }
       if (isHolding) heldSnapshot = snapshot;
       else applySnapshot(snapshot);
-      const isKnown = isKnownSnapshot(snapshot);
-      snapshotListeners.forEach((listener) => listener(snapshot, isKnown));
+      lastSnapshot = { snapshot, isKnown: isKnownSnapshot(snapshot) };
+      snapshotListeners.forEach(tellListener);
     },
     () => {
       // Show what there is rather than a loader forever
@@ -147,6 +159,7 @@ export const subscribeToCloudMatrix = (userId: string) => {
     uid = null;
     isHolding = false;
     heldSnapshot = null;
+    lastSnapshot = null;
     isCacheEmpty = false;
     stopWatchingSync?.();
     stopWatchingSync = null;
@@ -179,13 +192,22 @@ export const releaseCloudSnapshotsAction = () => {
 };
 
 /**
- * Hears every snapshot of the cloud Matrix, as it comes, with whether the
- * cloud is known by then: the server answered or the device cache had it
+ * Hears every snapshot of this user's cloud Matrix, as it comes, with whether
+ * the cloud is known by then: the server answered or the device cache had it.
+ * The subscription outlives the matrix page, so a listener that comes to a
+ * live one first hears the latest snapshot, a moment later like any other.
  */
-export const listenToCloudSnapshots = (listener: SnapshotListener) => {
-  snapshotListeners.add(listener);
+export const listenToCloudSnapshots = (
+  userId: string,
+  listener: SnapshotListener,
+) => {
+  const entry = { userId, listener };
+  snapshotListeners.add(entry);
+  void Promise.resolve().then(() => {
+    if (snapshotListeners.has(entry)) tellListener(entry);
+  });
   return () => {
-    snapshotListeners.delete(listener);
+    snapshotListeners.delete(entry);
   };
 };
 

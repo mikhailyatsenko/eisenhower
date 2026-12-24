@@ -1,6 +1,6 @@
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   MatrixKey,
   selectTasks,
@@ -20,6 +20,7 @@ import { dropIndex, findQuadrant } from '..';
 import { MoveTask } from '../../types';
 
 interface DragOrigin {
+  taskId: string;
   quadrantKey: MatrixKey;
   index: number;
 }
@@ -52,6 +53,16 @@ export const useDragEvents = (moveTask: MoveTask) => {
     dragOverQuadrantAction(taskId, currentArea, start.quadrantKey, start.index);
   };
 
+  // The user left the page mid-drag, e.g. with the browser's Back: dnd-kit
+  // calls no cancel, and the cloud subscription lives on
+  const abandonDrag = useRef(() => {});
+  abandonDrag.current = () => {
+    if (!origin.current) return;
+    putBack(origin.current.taskId);
+    reset();
+  };
+  useEffect(() => () => abandonDrag.current(), []);
+
   const handleDragStart = (event: DragStartEvent) => {
     holdCloudSnapshotsAction();
     setDraggingTaskAction(true);
@@ -63,6 +74,7 @@ export const useDragEvents = (moveTask: MoveTask) => {
     setActiveTaskId(taskId);
     origin.current = activeArea
       ? {
+          taskId,
           quadrantKey: activeArea,
           index: currentTasks()[activeArea].findIndex(
             (task) => task.id === taskId,

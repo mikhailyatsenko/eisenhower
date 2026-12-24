@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Cookies from 'js-cookie';
+import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server.node';
 import { HomePage } from '@/pages/home';
 import {
@@ -13,6 +14,8 @@ import { getEmptyTasksState } from '@/shared/stores/tasksStore/lib';
 import { useUIStore } from '@/shared/stores/uiStore';
 import { dismissToast } from '@/shared/ui/toast';
 import AppLayout from '../../../app/(app)/layout';
+import SiteLayout from '../../../app/(site)/layout';
+import PrivacyPage from '../../../app/(site)/privacy/page';
 import { RootBody } from '../layouts/RootBody';
 import {
   CloudOptions,
@@ -166,6 +169,8 @@ export interface RenderHomePageOptions {
   signedIn?: SignedInUser;
   /** The server, the device cache and the network of the fake cloud */
   cloud?: CloudOptions;
+  /** Mounts everything twice, like `next dev` */
+  isStrict?: boolean;
 }
 
 const SEED_DATE = new Date('2026-09-20T10:00:00.000Z');
@@ -192,6 +197,7 @@ export const renderHomePage = async ({
   viewport: viewportOverrides,
   signedIn,
   cloud: cloudOptions,
+  isStrict = false,
 }: RenderHomePageOptions = {}) => {
   // Stores are module singletons: drop what a previous test left behind.
   // Resetting persists the empty state, so it goes before seeding.
@@ -235,12 +241,20 @@ export const renderHomePage = async ({
       }
     },
   });
-  const page = (
-    <RootBody>
-      <AppLayout>
-        <HomePage />
-      </AppLayout>
-    </RootBody>
+  // The root layout stays mounted while the user goes between the two groups
+  const inRoot = (layout: React.ReactElement) => {
+    const body = <RootBody>{layout}</RootBody>;
+    return isStrict ? <StrictMode>{body}</StrictMode> : body;
+  };
+  const page = inRoot(
+    <AppLayout>
+      <HomePage />
+    </AppLayout>,
+  );
+  const sitePage = inRoot(
+    <SiteLayout>
+      <PrivacyPage />
+    </SiteLayout>,
   );
   let result = render(page);
   await settle();
@@ -299,6 +313,16 @@ export const renderHomePage = async ({
       result = render(page, { container, hydrate: true });
       await settle();
       return serverHtml;
+    },
+    /** Follows a link to a text page, without a page load */
+    goToSite: async () => {
+      result.rerender(sitePage);
+      await settle();
+    },
+    /** Follows a link from a text page back to the matrix */
+    goToMatrix: async () => {
+      result.rerender(page);
+      await settle();
     },
     /** Switches pointer and width mid-test, firing matchMedia and resize */
     setViewport: (next: Partial<Viewport>) =>
