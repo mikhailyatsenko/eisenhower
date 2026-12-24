@@ -15,7 +15,7 @@ describe('Quadrant vocabulary', () => {
   it('names each quadrant heading by its action only', async () => {
     await renderHomePage();
 
-    const headings = screen
+    const headings = within(screen.getByRole('group', { name: 'Task matrix' }))
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent);
 

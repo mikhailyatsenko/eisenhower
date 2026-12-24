@@ -138,7 +138,9 @@ describe('Completed section', () => {
       screen.queryByRole('listbox', { name: 'Completed' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole('heading', { level: 2 }).at(-1),
+      within(screen.getByRole('group', { name: 'Task matrix' }))
+        .getAllByRole('heading', { level: 2 })
+        .at(-1),
     ).toContainElement(toggle);
 
     await page.user.click(toggle);

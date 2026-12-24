@@ -1,6 +1,7 @@
 import { TaskMatrix } from '@/widgets/taskMatrix';
 import { JsonLd } from '@/shared/ui/jsonLd';
 import { ToastRegion } from '@/shared/ui/toast';
+import { BelowMatrix } from '../components/BelowMatrix';
 import { getWebSiteJsonLd } from '../lib';
 
 // Server component: the h1 is in the HTML before hydration
@@ -15,5 +16,6 @@ export const HomePage = () => (
     <TaskMatrix />
     {/* Right after the matrix: Undo is the next Tab stop */}
     <ToastRegion />
+    <BelowMatrix />
   </div>
 );

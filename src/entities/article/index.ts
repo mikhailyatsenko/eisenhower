@@ -7,4 +7,4 @@ export {
   getRelatedArticles,
 } from './lib';
 export type { Article } from './types';
-export { ArticleBody, Byline } from './ui';
+export { ArticleBody, ArticleCard, Byline } from './ui';
