@@ -6,11 +6,7 @@ import {
   MATRIX_SHORTCUTS,
   SITE_URL,
 } from '@/shared/consts';
-import { MATRIX_KEYS, QUADRANTS } from '@/shared/consts/quadrants';
 import HomePage, { metadata as homeMetadata } from '../../../app/(app)/page';
-import EisenhowerMatrixPage, {
-  metadata,
-} from '../../../app/(site)/eisenhower-matrix/page';
 import HelpPage, {
   metadata as helpMetadata,
 } from '../../../app/(site)/help/page';
@@ -56,78 +52,12 @@ describe('Server pages', () => {
     expect(homeMetadata.alternates?.canonical).toBe('/');
   });
 
-  describe('/eisenhower-matrix', () => {
-    it('has its own title and description', () => {
-      expect(metadata.title).toMatch(/Eisenhower Matrix/);
-      expect(metadata.description).toBeTruthy();
-      expect(metadata.alternates?.canonical).toBe('/eisenhower-matrix');
-    });
-
-    it('explains the method and nothing of the app’s instructions', () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
-
-      expect(within(page).getAllByRole('heading', { level: 1 })).toHaveLength(
-        1,
-      );
-      const sections = within(page)
-        .getAllByRole('heading', { level: 2 })
-        .map((heading) => heading.textContent);
-      expect(sections).toEqual([
-        'What is the Eisenhower Matrix?',
-        'The four quadrants',
-        'FAQ',
-      ]);
-      expect(page).toHaveTextContent('Keep the balance:');
-      expect(questionsOn(page)).toEqual([
-        'How is urgent different from important?',
-        'What if everything feels urgent and important?',
-      ]);
-      expect(page).not.toHaveTextContent(/action panel|\+ Add|sign-up|drag/i);
-      expect(within(page).queryByRole('table')).not.toBeInTheDocument();
-    });
-
-    it('names every quadrant with its criteria and examples, in matrix order', () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
-
-      const quadrantList = within(
-        within(page).getByRole('region', { name: 'The four quadrants' }),
-      ).getByRole('list');
-      const cards = within(quadrantList).getAllByRole('listitem');
-
-      expect(
-        cards.map((card) => within(card).getByRole('heading').textContent),
-      ).toEqual(MATRIX_KEYS.map((key) => QUADRANTS[key].title));
-      MATRIX_KEYS.forEach((key, index) => {
-        expect(cards[index]).toHaveTextContent(QUADRANTS[key].criteria);
-        expect(cards[index]).toHaveTextContent(QUADRANTS[key].examples);
-      });
-      expect(cards[0]).toHaveTextContent(
-        'e.g. Server is down, tax return due tomorrow',
-      );
-    });
-
-    it('ends with a link that opens the matrix', () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
-
-      expect(
-        within(page).getByRole('link', { name: 'Open the matrix' }),
-      ).toHaveAttribute('href', '/');
-    });
-
-    it('has no axe violations', async () => {
-      const page = renderServerHtml(<EisenhowerMatrixPage />);
-
-      expect(await axe(page)).toHaveNoViolations();
-    });
-  });
-
   describe('/help', () => {
     it('has its own title, description and canonical', () => {
       expect(helpMetadata.title).toBe(
         'Help: How to Use the App | Eisenhower Matrix',
       );
       expect(helpMetadata.description).toBeTruthy();
-      expect(helpMetadata.description).not.toBe(metadata.description);
       expect(helpMetadata.alternates?.canonical).toBe('/help');
     });
 
@@ -282,6 +212,7 @@ describe('Server pages', () => {
         { url: `${SITE_URL}/`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/eisenhower-matrix`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/help`, lastModified: '2026-12-24' },
+        { url: `${SITE_URL}/about`, lastModified: '2026-12-24' },
         { url: `${SITE_URL}/privacy`, lastModified: '2026-04-26' },
       ]);
     });

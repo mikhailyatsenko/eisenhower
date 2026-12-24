@@ -20,13 +20,15 @@ shared/     инфраструктура без знания о продукте
 **Роуты Next.js** живут в корневом `app/` (не `src/app/`). Файл роута только реэкспортирует страницу из `src/pages` как `default` и объявляет `metadata`:
 
 ```ts
-export { EisenhowerMatrixPage as default } from '@/pages/eisenhowerMatrix';
+export { HelpPage as default } from '@/pages/help';
 export const metadata: Metadata = { … };
 ```
 
 Логики, разметки и импортов из других слоёв в файлах роутов нет.
 
 Роуты лежат в двух группах: `app/(app)` (только `/`, `AppLayout`, здесь Firebase) и `app/(site)` (текстовые страницы и 404, `SiteLayout`, без Firebase). Сторож — `src/app/tests/siteLayout.test.tsx`: новую текстовую страницу добавь в его список. Дату её последней значимой правки держи в `consts` страницы (`LAST_UPDATED`): её показывает sitemap, при правке текста обнови. У ссылки `Link` на `/` ставь `prefetch={false}`: иначе Next на открытии страницы загрузит всё приложение вместе с Firebase. Сколько JS страница грузит на деле, видно по скриптам в её HTML, а не по таблице `next build` (почему — комментарий в `next.config.ts`).
+
+**Article** — не отдельный роут, а файл `content/articles/<slug>.mdx`, его открывает `app/(site)/[slug]`. Этот роут, кроме страницы, реэкспортирует `generateMetadata` и `generateStaticParams` и задаёт `dynamicParams`: Next читает их только из файла роута. Поля frontmatter и их проверка — `entities/article/lib/frontmatterSchema.ts`, компоненты для текста (`AuthorNote`, `Screenshot`, `Quadrants`) — `entities/article/components`, список для них — `ui/ArticleBody.tsx`. Списки статей бери из `getPublishedArticles`: в нём нет черновиков. Правила для готовой статьи проверяет `src/app/tests/articleCatalog.test.ts`. Картинки лежат в `public/articles/<slug>/`.
 
 Подписку на облако запускает `AppLayout`, а живёт она в root (`BackgroundHost`) до закрытия вкладки: уход на текстовую страницу — не выход из аккаунта. Поэтому то, что должно исчезнуть вместе с пользователем, убирай в `CloudMatrixSync`, а не при размонтировании страницы матрицы.
 

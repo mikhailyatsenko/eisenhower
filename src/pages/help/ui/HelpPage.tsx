@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { DEADLINE_SHORTCUTS } from '@/shared/consts/deadlineShortcuts';
 import {
   ADD_HINT,
@@ -8,6 +7,7 @@ import {
 import { MATRIX_KEYS, QUADRANTS } from '@/shared/consts/quadrants';
 import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
 import { ShortcutsTable } from '@/shared/ui/shortcutsTable';
+import { TextLink } from '@/shared/ui/textLink';
 import { TextPage } from '@/shared/ui/textPage';
 import { Questions, Subheading, TextSection } from '@/shared/ui/textSection';
 
@@ -31,13 +31,7 @@ export const HelpPage = () => (
     </h1>
     <p className="mb-8 text-gray-700 dark:text-gray-300">
       New to the method? Start with the{' '}
-      <Link
-        href="/eisenhower-matrix"
-        className="rounded font-medium text-indigo-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 dark:text-indigo-300 dark:focus-visible:outline-indigo-300"
-      >
-        Eisenhower Matrix guide
-      </Link>
-      .
+      <TextLink href="/eisenhower-matrix">Eisenhower Matrix guide</TextLink>.
     </p>
 
     <TextSection id="how-to-use" title="How to use the app">

@@ -1,12 +1,8 @@
 import Link from 'next/link';
 import React from 'react';
+import { formatDay } from '@/shared/lib/formatDay';
 import { TextPage } from '@/shared/ui/textPage';
 import { LAST_UPDATED } from '../consts';
-
-const LAST_UPDATED_TEXT = new Date(LAST_UPDATED).toLocaleDateString('en-US', {
-  dateStyle: 'long',
-  timeZone: 'UTC',
-});
 
 export const PrivacyPage = () => {
   return (
@@ -90,7 +86,7 @@ export const PrivacyPage = () => {
       </section>
 
       <footer className="mt-12 text-sm text-gray-500">
-        <p>Last updated: {LAST_UPDATED_TEXT}</p>
+        <p>Last updated: {formatDay(LAST_UPDATED)}</p>
       </footer>
     </TextPage>
   );
