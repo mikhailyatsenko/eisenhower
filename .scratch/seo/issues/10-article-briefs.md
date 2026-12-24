@@ -1,7 +1,7 @@
 # Брифы статей первого захода
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 05
 
 ## Question
