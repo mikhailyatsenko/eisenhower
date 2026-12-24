@@ -6,7 +6,7 @@
 
 **Status:** ready-for-human
 
-- [ ] Каждая статья вычитана на preview, Author note написана автором.
+- [ ] Каждая статья вычитана на preview, Author note написана автором (в adhd её нет).
 - [ ] `related` всех статей совпадают с таблицей спеки: examples получает alternatives, for-students получает adhd.
 - [ ] First Load JS статьи по-прежнему меньше 120 КБ, все роуты статические.
 - [ ] У готовых статей стоят `published`, `updated` и `status: published`.
