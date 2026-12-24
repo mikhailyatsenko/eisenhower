@@ -176,6 +176,20 @@ describe('Migration into an empty account', () => {
     },
   );
 
+  it("doesn't come back with a new 30 seconds after a visit to a text page", async () => {
+    const { user, goToSite, goToMatrix } = await renderHomePage({
+      tasks: DEVICE_TASKS,
+    });
+
+    await signIn(user);
+    expect(toast()).toHaveTextContent(MOVED);
+    await goToSite();
+    await goToMatrix();
+
+    expectDeviceTasksShown();
+    expect(toast()).toBeEmptyDOMElement();
+  });
+
   it('goes away with the first task added', async () => {
     const { user } = await renderHomePage({ tasks: DEVICE_TASKS });
 

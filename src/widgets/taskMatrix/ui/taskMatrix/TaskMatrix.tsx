@@ -16,11 +16,11 @@ import {
 import {
   MATRIX_GROUP_ID,
   QuadrantSlots,
+  useIsAccountAwaited,
   useIsMatrixLoaded,
 } from '@/entities/matrixLayout';
 import { useAuth } from '@/shared/api/auth';
 import { forgetSignOut, useIsSignedOut } from '@/shared/api/cloudMatrix';
-import { useSyncStore } from '@/shared/stores/syncStore';
 import {
   newestCompletedFirst,
   selectCompletedTasks,
@@ -80,11 +80,8 @@ export const TaskMatrix: React.FC = () => {
 
   const isMatrixLoaded = useIsMatrixLoaded({ user, isLoading });
 
-  const isInCloudStorage = useTaskStore((state) => state.isInCloud);
-  const isAwaitingServer = useSyncStore((state) => state.isAwaitingServer);
-
   // The account's tasks haven't come yet: examples would make it look empty
-  const isAccountAwaited = !!user && isInCloudStorage && isAwaitingServer;
+  const isAccountAwaited = useIsAccountAwaited(user);
 
   // Not before the device's tasks are read: a returning user would see it
   // flash. The device's tasks, not the Matrix's: on sign-out the user is

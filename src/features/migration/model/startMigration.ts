@@ -31,9 +31,9 @@ const matrixIds = ({ tasks, completedTasks }: MatrixTasks) =>
 /**
  * Moves the device's Matrix into the signed-in user's cloud once the cloud
  * is known. Into an empty cloud it goes at once, with a toast that goes
- * after 30 seconds, with its × or once the user changes the Matrix; into a cloud with its own tasks only
- * after `ask` gets "Add", and "Don't add" is a refusal, like Undo. The
- * device lets go of a task only once the server has it, so a lost network,
+ * after 30 seconds, with its × or once the user changes the Matrix; into a
+ * cloud with its own tasks only after `ask` gets "Add", and "Don't add" is a
+ * refusal, like Undo. The device lets go of a task only once the server has it, so a lost network,
  * a closed tab or a refusal loses nothing: the next start finds the tasks in
  * the cloud and just clears them. A task deleted before that leaves the
  * device at once.

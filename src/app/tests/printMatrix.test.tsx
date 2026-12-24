@@ -177,6 +177,29 @@ describe('The printed Matrix', () => {
     expect(querySheet()).not.toBeInTheDocument();
   });
 
+  it("isn't there while the account's tasks wait for the network", async () => {
+    const { cloud } = await renderHomePage({
+      signedIn: ADA,
+      cloud: { tasks: TASKS, deviceCache: 'empty', network: 'offline' },
+    });
+    // The Matrix is on screen, but without the tasks
+    expect(
+      screen.getByRole('group', { name: 'Task matrix' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Print' })).toBeDisabled();
+
+    startPrinting();
+    expect(querySheet()).not.toBeInTheDocument();
+    endPrinting();
+
+    await act(async () => cloud.goOnline());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Print' })).toBeEnabled(),
+    );
+    startPrinting();
+    expect(printed()).toEqual(WHOLE_MATRIX);
+  });
+
   it('is left out on a text page, which prints as usual', async () => {
     const { goToSite } = await renderHomePage({ tasks: TASKS });
     await goToSite();

@@ -7,7 +7,7 @@ export {
   MatrixLayout,
   TaskDragPreview,
 } from './ui';
-export { useIsMatrixLoaded } from './hooks';
+export { useIsAccountAwaited, useIsMatrixLoaded } from './hooks';
 export {
   addTaskButtonQuadrant,
   deadlineByKey,
