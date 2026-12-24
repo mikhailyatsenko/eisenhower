@@ -1,0 +1,110 @@
+import { screen, within } from '@testing-library/react';
+import { renderToString } from 'react-dom/server.node';
+import EisenhowerMatrixPage from '../../../app/(site)/eisenhower-matrix/page';
+import SiteLayout from '../../../app/(site)/layout';
+import PrivacyPage from '../../../app/(site)/privacy/page';
+import * as rootLayout from '../../../app/layout';
+import NotFound, { metadata as notFoundMetadata } from '../../../app/not-found';
+import { axe } from './axe';
+
+// The guard of the light pages: whatever they or their layouts import, a
+// Firebase client among it fails this whole file.
+jest.mock('@/shared/api/cloudMatrix/client', () => {
+  throw new Error('A site page loads the Firestore client');
+});
+jest.mock('@/shared/api/auth/client', () => {
+  throw new Error('A site page loads the Firebase Auth client');
+});
+jest.mock('@/shared/config/firebaseConfig', () => {
+  throw new Error('A site page loads the Firebase app');
+});
+
+const show = (page: React.ReactElement) => {
+  document.body.innerHTML = renderToString(page);
+};
+
+const PAGES: [string, React.ReactElement][] = [
+  [
+    '/eisenhower-matrix',
+    <SiteLayout key="guide">
+      <EisenhowerMatrixPage />
+    </SiteLayout>,
+  ],
+  [
+    '/privacy',
+    <SiteLayout key="privacy">
+      <PrivacyPage />
+    </SiteLayout>,
+  ],
+  ['404', <NotFound key="404" />],
+];
+
+describe('Site pages', () => {
+  it('would not get past the guard with the app layout', () => {
+    expect(() =>
+      jest.isolateModules(() => {
+        jest.requireActual('../../../app/(app)/layout');
+      }),
+    ).toThrow(/A site page loads/);
+  });
+
+  describe.each(PAGES)('%s', (_, page) => {
+    it('has a header with the logo, the theme and the way to the matrix only', () => {
+      show(page);
+      const header = within(screen.getByRole('banner'));
+
+      expect(
+        header.getAllByRole('link').map((link) => link.textContent),
+      ).toEqual(['Eisenhower Matrix', 'Open the matrix']);
+      header
+        .getAllByRole('link')
+        .forEach((link) => expect(link).toHaveAttribute('href', '/'));
+      expect(
+        header.getByRole('button', { name: /^Switch to/ }),
+      ).toBeInTheDocument();
+      // No account and no view tabs
+      expect(header.getAllByRole('button')).toHaveLength(1);
+      expect(header.queryByRole('tablist')).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('status', { name: 'Sync status' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('has the footer, without the hint for the matrix keys', () => {
+      show(page);
+      // Testing Library counts the "Last updated" footer inside main too
+      const footer = screen.getAllByRole('contentinfo').at(-1)!;
+
+      expect(screen.getByRole('main')).not.toContainElement(footer);
+      expect(
+        within(footer).getByRole('link', { name: 'Privacy Policy' }),
+      ).toHaveAttribute('href', '/privacy');
+      expect(document.body).not.toHaveTextContent('Quick add');
+    });
+
+    it('has no axe violations', async () => {
+      show(page);
+
+      expect(await axe(document.body)).toHaveNoViolations();
+    });
+  });
+
+  it('404 says so and leads to the matrix from the page itself', () => {
+    show(<NotFound />);
+    const main = within(screen.getByRole('main'));
+
+    expect(main.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Page not found',
+    );
+    expect(main.getByRole('link', { name: 'Open the matrix' })).toHaveAttribute(
+      'href',
+      '/',
+    );
+  });
+
+  it('404 takes no canonical from the root layout and has none of its own', () => {
+    expect(rootLayout.metadata).not.toHaveProperty('alternates');
+    expect(notFoundMetadata).not.toHaveProperty('alternates');
+    expect(notFoundMetadata.title).toMatch(/Page not found/);
+  });
+});

@@ -7,23 +7,21 @@ import {
   SITE_URL,
 } from '@/shared/consts';
 import { MATRIX_KEYS, QUADRANTS } from '@/shared/consts/quadrants';
+import HomePage, { metadata as homeMetadata } from '../../../app/(app)/page';
 import EisenhowerMatrixPage, {
   metadata,
-} from '../../../app/eisenhower-matrix/page';
-import HomePage from '../../../app/page';
+} from '../../../app/(site)/eisenhower-matrix/page';
 import sitemap from '../../../app/sitemap';
-import { AppShell } from '../layouts/AppShell';
 import { axe } from './axe';
 
 // External boundary: no real Firebase on the server render
 jest.mock('@/shared/config/firebaseConfig', () => ({ app: {} }));
 
 // External boundary: the Next app router isn't mounted outside Next
-let mockPathname = '/';
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => mockPathname,
+  usePathname: () => '/',
 }));
 
 const renderServerHtml = (page: React.ReactElement) => {
@@ -35,10 +33,6 @@ const renderServerHtml = (page: React.ReactElement) => {
 };
 
 describe('Server pages', () => {
-  afterEach(() => {
-    mockPathname = '/';
-  });
-
   it('home page has the h1 in its server HTML', () => {
     const page = renderServerHtml(<HomePage />);
 
@@ -47,6 +41,10 @@ describe('Server pages', () => {
     expect(headings[0]).toHaveTextContent(
       'Eisenhower Matrix — prioritize tasks by urgency and importance',
     );
+  });
+
+  it('home page sets its own canonical', () => {
+    expect(homeMetadata.alternates?.canonical).toBe('/');
   });
 
   describe('/eisenhower-matrix', () => {
@@ -180,21 +178,6 @@ describe('Server pages', () => {
       expect(
         within(page).getByRole('link', { name: 'Open the matrix' }),
       ).toHaveAttribute('href', '/');
-    });
-
-    it('has the header with a link back to the matrix, without the view tabs', () => {
-      mockPathname = '/eisenhower-matrix';
-      const page = renderServerHtml(
-        <AppShell>
-          <EisenhowerMatrixPage />
-        </AppShell>,
-      );
-
-      const header = within(page).getByRole('banner');
-      expect(
-        within(header).getByRole('link', { name: 'Eisenhower Matrix' }),
-      ).toHaveAttribute('href', '/');
-      expect(within(header).queryByRole('tablist')).not.toBeInTheDocument();
     });
 
     it('has no axe violations', async () => {

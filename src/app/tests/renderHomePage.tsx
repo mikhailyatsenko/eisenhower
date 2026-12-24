@@ -1,5 +1,6 @@
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import Cookies from 'js-cookie';
 import { renderToString } from 'react-dom/server.node';
 import { HomePage } from '@/pages/home';
 import {
@@ -11,7 +12,8 @@ import {
 import { getEmptyTasksState } from '@/shared/stores/tasksStore/lib';
 import { useUIStore } from '@/shared/stores/uiStore';
 import { dismissToast } from '@/shared/ui/toast';
-import { AppShell } from '../layouts/AppShell';
+import AppLayout from '../../../app/(app)/layout';
+import { RootBody } from '../layouts/RootBody';
 import {
   CloudOptions,
   SignedInUser,
@@ -197,6 +199,7 @@ export const renderHomePage = async ({
   useUIStore.setState(useUIStore.getInitialState(), true);
   dismissToast();
   localStorage.clear();
+  Cookies.remove('theme');
   resetFakeCloud(signedIn, cloudOptions);
   mediaQueryLists.clear();
   viewport = { ...DESKTOP, ...viewportOverrides };
@@ -233,9 +236,11 @@ export const renderHomePage = async ({
     },
   });
   const page = (
-    <AppShell serverThemeCookie="light">
-      <HomePage />
-    </AppShell>
+    <RootBody>
+      <AppLayout>
+        <HomePage />
+      </AppLayout>
+    </RootBody>
   );
   let result = render(page);
   await settle();

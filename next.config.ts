@@ -1,7 +1,48 @@
 import type { NextConfig } from 'next';
 
+interface Hook<T> {
+  tap: (name: string, run: (argument: T) => void) => void;
+}
+
+// The part of webpack's compiler used below: Next ships webpack without types
+interface Compiler {
+  hooks: {
+    thisCompilation: Hook<{
+      entrypoints: Map<string, unknown>;
+      hooks: { afterOptimizeChunks: Hook<unknown> };
+    }>;
+  };
+}
+
+/**
+ * Keeps Firebase out of the text pages. For every page Next merges the client
+ * manifests of all route groups on its path, ignoring the groups' names, and a
+ * component used in both groups (Link, the theme button) gets the chunks of
+ * the entry that comes last. If that is app/(app), a page of app/(site) loads
+ * the whole app. So the entries of (app) go first. The table of `next build`
+ * doesn't show the difference: look at the scripts in the page's HTML.
+ */
+class AppGroupEntriesFirst {
+  apply(compiler: Compiler) {
+    compiler.hooks.thisCompilation.tap('AppGroupEntriesFirst', (compilation) =>
+      compilation.hooks.afterOptimizeChunks.tap('AppGroupEntriesFirst', () => {
+        const { entrypoints } = compilation;
+        [...entrypoints]
+          .filter(([name]) => !name.startsWith('app/(app)/'))
+          .forEach(([name, entrypoint]) => {
+            // Set again, a key moves to the end of the Map
+            entrypoints.delete(name);
+            entrypoints.set(name, entrypoint);
+          });
+      }),
+    );
+  }
+}
+
 const nextConfig: NextConfig = {
-  webpack(config) {
+  webpack(config, { isServer }) {
+    if (!isServer) config.plugins.push(new AppGroupEntriesFirst());
+
     // Grab the existing rule that handles SVG imports
     const fileLoaderRule = config.module.rules.find(
       (rule: { test: { test: (arg0: string) => unknown } }) =>

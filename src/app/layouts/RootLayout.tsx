@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { SITE_URL } from '@/shared/consts';
 import { Favicons } from '@/shared/lib/Favicons';
 import { HeadScripts } from '@/shared/lib/HeadScripts';
-import { AppShell } from './AppShell';
+import { RootBody } from './RootBody';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -17,13 +17,11 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+// No canonical here: every page without its own would inherit it
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Eisenhower Matrix - Online App',
   description: 'Organize your priorities and workload',
-  alternates: {
-    canonical: '/',
-  },
 };
 
 export async function RootLayout({
@@ -33,13 +31,9 @@ export async function RootLayout({
 }>) {
   const cookieStore = cookies();
   const themeCookie = (await cookieStore).get('theme');
-  const serverThemeCookie = themeCookie?.value as 'dark' | 'light' | undefined;
 
   return (
-    <html
-      lang="en"
-      className={serverThemeCookie === 'dark' ? serverThemeCookie : ''}
-    >
+    <html lang="en" className={themeCookie?.value === 'dark' ? 'dark' : ''}>
       <head>
         <HeadScripts />
         <Favicons />
@@ -50,7 +44,7 @@ export async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} relative flex min-h-screen flex-col antialiased`}
       >
-        <AppShell serverThemeCookie={serverThemeCookie}>{children}</AppShell>
+        <RootBody>{children}</RootBody>
       </body>
     </html>
   );

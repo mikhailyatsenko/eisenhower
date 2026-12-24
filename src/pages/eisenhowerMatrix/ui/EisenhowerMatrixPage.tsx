@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { DEADLINE_SHORTCUTS } from '@/shared/consts/deadlineShortcuts';
 import {
   ADD_HINT,
@@ -7,6 +5,7 @@ import {
   MATRIX_SHORTCUTS,
 } from '@/shared/consts/matrixShortcuts';
 import { MATRIX_KEYS, MatrixKey, QUADRANTS } from '@/shared/consts/quadrants';
+import { OpenMatrixLink } from '@/shared/ui/openMatrixLink';
 import { ShortcutsTable } from '@/shared/ui/shortcutsTable';
 
 // What to do with a task in each quadrant
@@ -205,11 +204,6 @@ export const EisenhowerMatrixPage = () => (
       ))}
     </Section>
 
-    <Link
-      href="/"
-      className="inline-block rounded-lg bg-amber-700 px-6 py-3 font-semibold text-white hover:bg-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-    >
-      Open the matrix
-    </Link>
+    <OpenMatrixLink />
   </article>
 );

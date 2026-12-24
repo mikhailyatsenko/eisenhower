@@ -14,4 +14,29 @@ describe('Footer', () => {
       footer.getByRole('link', { name: 'Privacy Policy' }),
     ).toBeInTheDocument();
   });
+
+  it('comes after the hint for the digit keys, not with it inside', async () => {
+    await renderHomePage();
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).not.toHaveTextContent('Quick add');
+    expect(footer.previousElementSibling).toBe(screen.getByRole('main'));
+    expect(screen.getByRole('main').lastElementChild).toHaveTextContent(
+      'Quick add: press keys 1-4',
+    );
+  });
+
+  it('has no hint for the keys on a touch screen', async () => {
+    Object.defineProperty(navigator, 'maxTouchPoints', {
+      configurable: true,
+      value: 5,
+    });
+    try {
+      await renderHomePage({ viewport: { pointer: 'coarse', width: 390 } });
+
+      expect(document.body).not.toHaveTextContent('Quick add');
+    } finally {
+      Reflect.deleteProperty(navigator, 'maxTouchPoints');
+    }
+  });
 });

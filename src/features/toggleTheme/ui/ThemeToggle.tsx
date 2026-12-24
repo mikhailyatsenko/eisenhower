@@ -5,32 +5,32 @@ import { useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
 
-interface ThemeToggleProps {
-  serverThemeCookie?: Theme;
-}
-
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({
-  serverThemeCookie,
-}) => {
-  const [theme, setTheme] = useState<Theme>(serverThemeCookie || 'light');
+export const ThemeToggle = () => {
+  // Unknown until mount: each route group mounts its own button, and the
+  // cookie is what the previous one left
+  const [theme, setTheme] = useState<Theme | null>(null);
   const isDark = theme === 'dark';
 
   useEffect(() => {
-    if (!serverThemeCookie) {
-      const systemPrefersDark = window.matchMedia(
-        '(prefers-color-scheme: dark)',
-      ).matches;
-      setTheme(systemPrefersDark ? 'dark' : 'light');
+    const savedTheme = Cookies.get('theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      setTheme(savedTheme);
+      return;
     }
-  }, [serverThemeCookie]);
+    const systemPrefersDark = window.matchMedia(
+      '(prefers-color-scheme: dark)',
+    ).matches;
+    setTheme(systemPrefersDark ? 'dark' : 'light');
+  }, []);
 
   useEffect(() => {
+    if (!theme) return;
     document.documentElement.className = theme === 'dark' ? 'dark' : '';
     Cookies.set('theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+    setTheme((prevTheme) => (prevTheme === 'dark' ? 'light' : 'dark'));
   };
 
   return (
