@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/shared/api/auth';
 import { AddTasksDialog } from '../components/AddTasksDialog';
-import { forgetMigrationRefusalOnSignOut, startMigration } from '../model';
+import { startMigration } from '../model';
 import type { MigrationQuestion } from '../types';
 
 interface MigrationProps {
@@ -13,8 +13,8 @@ interface MigrationProps {
 
 /**
  * Moves the device's Matrix to the cloud when a user signs in, asking first
- * if the account has tasks of its own. Sign out, here or in another tab,
- * erases a refusal: the next sign-in offers the move again.
+ * if the account has tasks of its own. A question left unanswered is asked
+ * again when the user comes back to the page.
  */
 export const Migration = ({ restoreFocus }: MigrationProps) => {
   const { user } = useAuth();
@@ -27,7 +27,6 @@ export const Migration = ({ restoreFocus }: MigrationProps) => {
     return () => {
       stop();
       setQuestion(null);
-      forgetMigrationRefusalOnSignOut();
     };
   }, [uid]);
 

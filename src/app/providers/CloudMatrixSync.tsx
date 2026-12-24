@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { forgetMigrationRefusalOnSignOut } from '@/features/migration';
 import { useAuth } from '@/shared/api/auth';
 import {
   cancelDeviceClear,
@@ -13,13 +14,16 @@ import {
   useSyncStore,
 } from '@/shared/stores/syncStore';
 import { subscribeToCloudMatrix } from '@/shared/stores/tasksStore';
+import { dismissToast } from '@/shared/ui/toast';
 
 /**
  * Holds the one live subscription to the signed-in user's cloud Matrix for
- * the whole app: the matrix, Completed and the header all read it. Once the
- * user has signed out, here or in another tab, it clears the device. A
- * session that expired with Pending changes keeps them on the device for the
- * same user to sign in again.
+ * the whole app: the matrix, Completed and the header all read it. Stays
+ * mounted on the text pages too (KeepCloudMatrixSync), so it ends only with
+ * the user: whatever must go with them goes here. Once the user has signed
+ * out, here or in another tab, it clears the device. A session that expired
+ * with Pending changes keeps them on the device for the same user to sign in
+ * again.
  */
 export const CloudMatrixSync = () => {
   const { user, isLoading } = useAuth();
@@ -37,6 +41,9 @@ export const CloudMatrixSync = () => {
         useSyncStore.getState(),
       );
       unsubscribe();
+      // Its Undo would put the user's task into the next one's Matrix
+      dismissToast();
+      forgetMigrationRefusalOnSignOut();
     };
   }, [uid]);
 

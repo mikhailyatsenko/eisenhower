@@ -1,11 +1,20 @@
 import Link from 'next/link';
 import React from 'react';
+import { TextPage } from '@/shared/ui/textPage';
+import { LAST_UPDATED } from '../consts';
+
+const LAST_UPDATED_TEXT = new Date(LAST_UPDATED).toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 export const PrivacyPage = () => {
   return (
-    <div className="relative z-[1] mx-auto w-[calc(100%-48px)] py-12 lg:w-2/3">
+    <TextPage>
       <Link
         href="/"
+        // Would load the whole app with Firebase ahead of a click
+        prefetch={false}
         className="mb-6 inline-block text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
       >
         ← Back to Home
@@ -81,8 +90,8 @@ export const PrivacyPage = () => {
       </section>
 
       <footer className="mt-12 text-sm text-gray-500">
-        <p>Last updated: April 26, 2026</p>
+        <p>Last updated: {LAST_UPDATED_TEXT}</p>
       </footer>
-    </div>
+    </TextPage>
   );
 };

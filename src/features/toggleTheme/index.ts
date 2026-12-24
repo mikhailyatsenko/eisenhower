@@ -1,1 +1,1 @@
-export { ThemeToggle } from './ui';
+export { ThemeScript, ThemeToggle } from './ui';

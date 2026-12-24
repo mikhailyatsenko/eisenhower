@@ -22,6 +22,8 @@ interface DeadlineChipsProps {
    * deadline under it, or all in wrapping rows, names only
    */
   phoneLayout: 'grid' | 'rows';
+  /** The chips' keys work now: only then the chips show them */
+  areKeysActive?: boolean;
 }
 
 const CHIP_BUTTON = {
@@ -43,6 +45,7 @@ export const DeadlineChips = ({
   current,
   onPick,
   phoneLayout,
+  areKeysActive = true,
 }: DeadlineChipsProps) => {
   const now = useNow();
   const isPhone = useIsPhone();
@@ -79,7 +82,7 @@ export const DeadlineChips = ({
           {formatDate(date, { hasTime: false, now })}
         </span>
       )}
-      {!isTouchScreen && <DeadlineKeyHint label={keyLabel} />}
+      {!isTouchScreen && areKeysActive && <DeadlineKeyHint label={keyLabel} />}
     </button>
   );
 

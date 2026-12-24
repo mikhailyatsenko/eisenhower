@@ -12,7 +12,7 @@ const NO_SIGN_UP = /No sign-up — tasks stay in this browser/;
 const queryLine = () => screen.queryByText(NO_SIGN_UP);
 
 describe('The line above an empty matrix', () => {
-  it('tells a newcomer there is no sign-up and links to the method', async () => {
+  it('tells a newcomer there is no sign-up and links to the Help page', async () => {
     await renderHomePage();
 
     const line = queryLine();
@@ -23,7 +23,7 @@ describe('The line above an empty matrix', () => {
 
     const link = screen.getByRole('link', { name: 'How it works →' });
     expect(line).toContainElement(link);
-    expect(link).toHaveAttribute('href', '/eisenhower-matrix');
+    expect(link).toHaveAttribute('href', '/help');
   });
 
   it('is gone with the first task', async () => {

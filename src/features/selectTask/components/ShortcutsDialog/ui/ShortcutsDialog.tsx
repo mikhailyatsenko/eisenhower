@@ -14,7 +14,7 @@ interface ShortcutsDialogProps {
 
 /**
  * The cheatsheet that ? opens: adding, every matrix key, Undo, the keys of
- * the deadline choices, drag, and last the way to the method page
+ * the deadline choices, drag, and last the way to the Help page
  */
 export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({
   onClose,
@@ -41,10 +41,10 @@ export const ShortcutsDialog: React.FC<ShortcutsDialogProps> = ({
         {DRAG_HINT}
       </p>
       <Link
-        href="/eisenhower-matrix"
+        href="/help"
         className="mt-4 self-start rounded text-sm font-medium text-indigo-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 dark:text-indigo-300 dark:focus-visible:outline-indigo-300"
       >
-        How the Eisenhower Matrix works →
+        Full help →
       </Link>
     </div>
   </Modal>

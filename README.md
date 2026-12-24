@@ -1,4 +1,6 @@
-# Eisenhower Matrix App
+# Eisenhower Matrix: [howereisen.com](https://howereisen.com)
+
+[![Eisenhower Matrix app with three tasks in each quadrant: Do First, Schedule, Delegate and Eliminate](docs/images/matrix.webp)](https://howereisen.com)
 
 ## Description
 
@@ -15,13 +17,14 @@ Use this tool to manage your tasks effectively and focus on what truly matters.
 ## Tech Stack
 
 - Next.js 15
+- React 19
 - TypeScript
 - Zustand
 - Firebase
-- Tailwind CSS
-- @dnd-kit
+- Tailwind CSS 4
+- dnd kit
 - date-fns
-- react-toastify
+- Jest and Testing Library
 - ESLint
 - Prettier
 
@@ -30,7 +33,7 @@ Use this tool to manage your tasks effectively and focus on what truly matters.
 To install the project, clone the repository and run the following commands:
 
 ```bash
-git clone https://github.com/yourusername/eisenhower.git
+git clone https://github.com/mikhailyatsenko/eisenhower.git
 cd eisenhower
 npm install
 ```
@@ -43,9 +46,9 @@ To start the development server, run:
 npm run dev
 ```
 
- ## How It Works
- 
-<img src="https://raw.githubusercontent.com/mikhailyatsenko/mikhailyatsenko/main/img/eisenhower.gif" alt="bvg-gif" width="600"/>
+## How It Works
+
+<img src="https://raw.githubusercontent.com/mikhailyatsenko/mikhailyatsenko/main/img/eisenhower.gif" alt="Screen recording of an earlier version of the app" width="600"/>
 
 ## License
 

@@ -4,7 +4,7 @@ import { MATRIX_KEYS, QUADRANTS } from './quadrants';
 const QUADRANT_TITLES = MATRIX_KEYS.map((key) => QUADRANTS[key].title);
 
 /**
- * The matrix keyboard as the shortcuts cheatsheet and the method page tell
+ * The matrix keyboard as the shortcuts cheatsheet and the Help page tell
  * it. The keys themselves are handled in features/selectTask.
  */
 export const MATRIX_SHORTCUTS: Shortcut[] = [
@@ -47,7 +47,7 @@ export const MATRIX_SHORTCUTS: Shortcut[] = [
   { keys: ['?'], action: 'Show these shortcuts' },
 ];
 
-/** Adding a task, for the cheatsheet and the method page */
+/** Adding a task, for the cheatsheet and the Help page */
 export const ADD_HINT =
   'To add a task, press + Add in a quadrant’s title or click empty space in the quadrant, or press N or 1–4: a field opens at the end of the quadrant. While you type, the strip at the bottom sets a deadline for the new task; Tab takes you there from the field. Enter or Add adds the task and keeps the field open for the next one, Esc closes it.';
 
